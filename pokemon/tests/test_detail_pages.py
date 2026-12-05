@@ -1,7 +1,13 @@
+import gzip
+import tempfile
+from pathlib import Path
+
 from django.test import TestCase
 from django.urls import reverse
 
-from pokemon.models import Move, Pokemon
+from pokemon.models import Ability, Item, Move, Pokemon
+from pokemon.services.data import import_seed
+from pokemon.tests import helpers
 from pokemon.tests.helpers import PokemonDataTestCase, load_sample_items
 
 
@@ -131,3 +137,21 @@ class ApiPaginationTest(TestCase):
 
         self.assertEqual((first["page"], first["pages"], len(first["results"])), (1, 2, 50))
         self.assertEqual((last["page"], len(last["results"])), (2, 1))
+
+
+class ImportSeedTest(TestCase):
+    def test_loads_every_gzipped_file(self):
+        sources = {
+            "pokemon": helpers.SAMPLE_POKEMON_PATH, "moves": helpers.SAMPLE_MOVES_PATH,
+            "abilities": helpers.SAMPLE_ABILITIES_PATH, "items": helpers.SAMPLE_ITEMS_PATH,
+        }
+        with tempfile.TemporaryDirectory() as folder:
+            for kind, source in sources.items():
+                (Path(folder) / f"{kind}.json.gz").write_bytes(gzip.compress(source.read_bytes()))
+            counts = import_seed(folder)
+
+        self.assertEqual(counts["pokemon"], Pokemon.objects.count())
+        self.assertEqual(
+            (counts["moves"], counts["abilities"], counts["items"]),
+            (Move.objects.count(), Ability.objects.count(), Item.objects.count()),
+        )
