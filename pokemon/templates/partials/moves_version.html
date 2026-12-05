@@ -1,3 +1,4 @@
+{% load pokemon_extras %}
 {# One game's move tables. Needs: version (a build_move_generations version dict). #}
 <div class="moves-grid">
   {% for section in version.sections %}
@@ -20,7 +21,7 @@
           {% for move in section.moves %}
             <tr>
               <td class="move-level">{% if section.show_level %}{% if move.level %}{{ move.level }}{% else %}Evolve{% endif %}{% endif %}</td>
-              <td class="move-name">{{ move.name }}</td>
+              <td class="move-name"><a href="{% url 'move_detail' move.name|name_slug %}">{{ move.name }}</a></td>
               <td class="col-type">{% if move.type %}<span class="move-type type-{{ move.type|lower }}">{{ move.type|upper }}</span>{% else %}<span class="move-none">&mdash;</span>{% endif %}</td>
               <td class="col-cat">{% if move.damage_class %}{% include "partials/move_category.html" with damage_class=move.damage_class %}{% else %}<span class="move-none">&mdash;</span>{% endif %}</td>
               <td class="num pow">{% if move.power is None %}<span class="move-none">&mdash;</span>{% else %}{{ move.power }}{% endif %}</td>

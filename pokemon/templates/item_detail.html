@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block extra_css %}
+    <link href="{% static 'css/listing.css' %}" rel="stylesheet">
+{% endblock %}
+
+{% block title %}{{ name }}{% endblock %}
+
+{% block content %}
+<section class="list-page">
+  <p class="list-breadcrumb"><a href="{% url 'items' %}">&larr; All items</a></p>
+  <header class="list-header">
+    <p class="list-eyebrow">Item</p>
+    <h1 class="list-title">{% if item.sprite %}<img src="{{ item.sprite }}" alt="" width="40" height="40"> {% endif %}{{ name }}</h1>
+    {% if item.effect %}<p class="list-subtitle">{{ item.effect }}</p>{% endif %}
+  </header>
+
+  {% if item %}
+    <dl class="detail-facts list-card">
+      <div><dt>Category</dt><dd><a class="inline-link" href="{% url 'items' %}?category={{ item.category|urlencode }}">{{ item.category_label }}</a></dd></div>
+      <div><dt>Cost</dt><dd>{% if item.cost is None %}—{% elif item.cost == 0 %}Not sold{% else %}&#8381;{{ item.cost|floatformat:"0g" }}{% endif %}</dd></div>
+    </dl>
+  {% endif %}
+
+  <h2 class="list-section-title">Held by wild Pokémon</h2>
+  {% if holders %}
+    <div class="mon-grid">
+      {% for p in holders %}{% include "partials/mon_card.html" %}{% endfor %}
+    </div>
+  {% else %}
+    <div class="list-empty"><h2>No stored Pokémon hold this item</h2><p>Most items are found, bought or given rather than held in the wild.</p></div>
+  {% endif %}
+</section>
+{% endblock %}

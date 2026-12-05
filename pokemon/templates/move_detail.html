@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block extra_css %}
+    <link href="{% static 'css/listing.css' %}" rel="stylesheet">
+    <link href="{% static 'css/moves.css' %}" rel="stylesheet">
+{% endblock %}
+
+{% block title %}{{ name }}{% endblock %}
+
+{% block content %}
+{% include "partials/move_sprite.html" %}
+<section class="list-page">
+  <p class="list-breadcrumb"><a href="{% url 'moves' %}">&larr; All moves</a></p>
+  <header class="list-header">
+    <p class="list-eyebrow">Move{% if move.generation %} &middot; Generation {{ move.generation }}{% endif %}</p>
+    <h1 class="list-title">{{ name }}</h1>
+    {% if move %}
+      <p class="list-subtitle">{{ move.effect }}</p>
+    {% else %}
+      <p class="list-subtitle">No stats stored yet. Run <code>python manage.py sync_moves --only-known</code>.</p>
+    {% endif %}
+  </header>
+
+  {% if move %}
+    <dl class="detail-facts list-card">
+      <div><dt>Type</dt><dd><a class="chip type-{{ move.type|lower }}" href="{% url 'type_detail' move.type|lower %}">{{ move.type }}</a></dd></div>
+      <div><dt>Category</dt><dd>{% include "partials/move_category.html" with damage_class=move.damage_class %} {{ move.get_damage_class_display }}</dd></div>
+      <div><dt>Power</dt><dd>{{ move.power|default_if_none:"—" }}</dd></div>
+      <div><dt>Accuracy</dt><dd>{% if move.accuracy is None %}—{% else %}{{ move.accuracy }}%{% endif %}</dd></div>
+      <div><dt>PP</dt><dd>{{ move.pp|default_if_none:"—" }}</dd></div>
+    </dl>
+  {% endif %}
+
+  <h2 class="list-section-title">Pokémon that learn {{ name }} ({{ learner_count }})</h2>
+  {% if learner_count %}
+    <div class="mon-grid">
+      {% for p in page_obj %}{% include "partials/mon_card.html" with note=p.methods %}{% endfor %}
+    </div>
+    {% include "partials/pagination.html" %}
+  {% else %}
+    <div class="list-empty"><h2>No stored Pokémon learn this move</h2><p>Some moves are limited to alternate forms or special battle modes.</p></div>
+  {% endif %}
+</section>
+{% endblock %}

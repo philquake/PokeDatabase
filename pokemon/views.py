@@ -1009,6 +1009,50 @@ def items(request):
     })
 
 
+MOVE_METHOD_LABELS = {"level-up": "Level up", "machine": "TM/HM", "egg": "Egg", "tutor": "Tutor"}
+
+
+def move_detail(request, slug):
+    """One move: its stats and every stored base Pok\u00e9mon that learns it, in any game."""
+    wanted = slug.strip().replace("-", " ")
+    move = Move.objects.filter(name__iexact=wanted).first()
+    name = move.name if move else wanted.title()
+    methods = {}
+    for pokemon_id, method in (
+        PokemonMove.objects.filter(name=name).order_by().values_list("pokemon_id", "method").distinct()
+    ):
+        methods.setdefault(pokemon_id, set()).add(MOVE_METHOD_LABELS.get(method, "Other"))
+    if move is None and not methods:
+        raise Http404(f"No move '{slug}'")
+
+    learners = [
+        {**row, "methods": ", ".join(sorted(methods[row["id"]]))}
+        for row in Pokemon.objects.filter(pk__in=methods).values("id", "pokedex_number", "name", "image")
+    ]
+    page_obj = Paginator(learners, ITEMS_PER_PAGE).get_page(request.GET.get("page"))
+    return render(request, "move_detail.html", {
+        "move": move,
+        "name": name,
+        "page_obj": page_obj,
+        "learner_count": len(learners),
+        "query": "",
+    })
+
+
+def item_detail(request, slug):
+    """One item and the stored Pok\u00e9mon that can hold it in the wild."""
+    wanted = slug.strip().replace("-", " ")
+    item = Item.objects.filter(name__iexact=wanted).first()
+    name = item.name if item else wanted.title()
+    holders = [
+        row for row in Pokemon.objects.values("pokedex_number", "name", "image", "held_items")
+        if name in (row["held_items"] or [])
+    ]
+    if item is None and not holders:
+        raise Http404(f"No item '{slug}'")
+    return render(request, "item_detail.html", {"item": item, "name": name, "holders": holders})
+
+
 def _is_staff(user):
     return user.is_authenticated and user.is_staff
 

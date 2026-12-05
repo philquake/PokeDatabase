@@ -10,6 +10,11 @@ register = template.Library()
 def get_item(dictionary, key):
     return dictionary.get(key)
 
+@register.filter
+def name_slug(name):
+    """URL slug of a move / item name; the detail views reverse it by swapping hyphens back to spaces."""
+    return name.lower().replace(" ", "-")
+
 @register.simple_tag
 def has_moves(moves, version, method=None):
     """
