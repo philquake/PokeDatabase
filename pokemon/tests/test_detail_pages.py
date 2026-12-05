@@ -68,3 +68,66 @@ class ItemDetailViewTest(PokemonDataTestCase):
 
         self.assertContains(self.client.get(reverse("items"), {"q": "potion"}), f'href="{url}"')
         self.assertContains(self.client.get(reverse("pokemon_detail", args=["Voltorb"])), f'href="{url}"')
+
+
+class ApiTest(PokemonDataTestCase):
+    @classmethod
+    def setUpTestData(cls):
+        super().setUpTestData()
+        load_sample_items()
+
+    def test_index_lists_endpoints(self):
+        self.assertIn("pokemon", self.client.get("/api/").json())
+
+    def test_pokemon_list_filters_by_type(self):
+        data = self.client.get("/api/pokemon/", {"type": "ghost"}).json()
+
+        self.assertEqual(data["count"], 3)
+        self.assertEqual(data["results"][0]["name"], "Gastly")
+
+    def test_pokemon_detail_by_name_or_number(self):
+        by_name = self.client.get("/api/pokemon/charizard/").json()
+        by_number = self.client.get("/api/pokemon/6/").json()
+
+        self.assertEqual(by_name, by_number)
+        self.assertEqual(by_name["name"], "Charizard")
+        self.assertTrue(by_name["moves"])
+        self.assertTrue(by_name["forms"])
+
+    def test_each_resource_has_list_and_detail(self):
+        for resource, slug, name in (
+            ("moves", "tackle", "Tackle"), ("abilities", "blaze", "Blaze"), ("items", "potion", "Potion"),
+        ):
+            with self.subTest(resource):
+                listing = self.client.get(f"/api/{resource}/", {"q": slug}).json()
+                self.assertIn(name, [r["name"] for r in listing["results"]])
+                self.assertEqual(self.client.get(f"/api/{resource}/{slug}/").json()["name"], name)
+
+    def test_types(self):
+        self.assertEqual(len(self.client.get("/api/types/").json()["results"]), 18)
+        fire = self.client.get("/api/types/fire/").json()
+        self.assertIn("water", fire["matchups"]["defend"]["weak"])
+        self.assertIn("Charmander", fire["pokemon"])
+
+    def test_unknown_resources_are_json_404s(self):
+        for url in ("/api/pokemon/missingno/", "/api/pokemon/99999999999999999999/",
+                    "/api/types/nope/", "/api/moves/nope/"):
+            with self.subTest(url):
+                response = self.client.get(url)
+                self.assertEqual(response.status_code, 404)
+                self.assertIn("error", response.json())
+
+    def test_api_is_read_only(self):
+        self.assertEqual(self.client.post("/api/pokemon/").status_code, 405)
+
+
+class ApiPaginationTest(TestCase):
+    def test_pages_of_50_with_bad_page_numbers_clamped(self):
+        Move.objects.bulk_create(
+            Move(name=f"Move {i:03}", type="Normal", damage_class="status", generation=1) for i in range(51)
+        )
+        first = self.client.get("/api/moves/", {"page": "x"}).json()
+        last = self.client.get("/api/moves/", {"page": 99}).json()
+
+        self.assertEqual((first["page"], first["pages"], len(first["results"])), (1, 2, 50))
+        self.assertEqual((last["page"], len(last["results"])), (2, 1))
