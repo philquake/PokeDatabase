@@ -38,6 +38,7 @@ def _entry(**overrides):
         "base_happiness": 50,
         "type_effectiveness": {"weaknesses": ["dark"], "resistances": [], "immunities": ["normal"]},
         "evolution_chain": ["Gastly", "Haunter", "Gengar"],
+        "evolves_from": {"from": "Haunter", "methods": ["Trade"]},
         "ev_yield": {"Special Attack": 3},
         "growth_rate": "medium-slow",
         "held_items": ["Spell Tag"],

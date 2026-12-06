@@ -1,0 +1,10 @@
+<a href="{% url 'pokemon_detail' stage.name %}"
+  class="evo-node {% if stage.name == pokemon.name %}current{% endif %}">
+  <img src="{{ stage.image }}" alt="">
+  <span>{{ stage.name }}</span>
+  {% if detailed %}
+    {% for method in stage.evolves_from.methods %}
+      <small class="evo-method">{% if forloop.first and stage.show_parent %}From {{ stage.evolves_from.from }}: {% endif %}{{ method }}</small>
+    {% endfor %}
+  {% endif %}
+</a>

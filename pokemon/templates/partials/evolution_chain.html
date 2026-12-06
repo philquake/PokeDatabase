@@ -1,14 +1,20 @@
+{# The hero shows the compact line; detailed=True (Evolution tab) groups branches and adds requirements. #}
 <div class="pokemon-evolution-chain {{ container_class }}">
     {% if evolution_chain %}
         <div class="evo-chain">
-          {% for stage in evolution_chain %}
-            <a href="{% url 'pokemon_detail' stage.name %}"
-              class="evo-node {% if stage.name == pokemon.name %}current{% endif %}">
-              <img src="{{ stage.image }}" alt="{{ stage.name }}">
-              <span>{{ stage.name }}</span>
-            </a>
-            {% if not forloop.last %}<span class="evo-arrow">&rarr;</span>{% endif %}
-          {% endfor %}
+          {% if detailed %}
+            {% for column in evolution_columns %}
+              <div class="evo-column{% if column|length > 3 %} evo-column-wide{% endif %}">
+                {% for stage in column %}{% include "partials/evolution_node.html" %}{% endfor %}
+              </div>
+              {% if not forloop.last %}<span class="evo-arrow" aria-hidden="true">&rarr;</span>{% endif %}
+            {% endfor %}
+          {% else %}
+            {% for stage in evolution_chain %}
+              {% include "partials/evolution_node.html" %}
+              {% if not forloop.last %}<span class="evo-arrow" aria-hidden="true">&rarr;</span>{% endif %}
+            {% endfor %}
+          {% endif %}
         </div>
       {% else %}
         <p>{{ pokemon.name }} doesn't evolve.</p>

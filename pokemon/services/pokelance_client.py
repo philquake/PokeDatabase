@@ -24,6 +24,7 @@ from itertools import islice
 import requests
 
 from pokemon.models import Ability, Item, Move, Pokemon, PokemonMove
+from pokemon.services.evolution import evolution_step
 from pokemon.services.forms import classify_form
 from pokemon.services.data import (
     ability_to_dict, item_to_dict, move_to_dict, pokemon_to_dict,
@@ -155,8 +156,8 @@ def _walk_evolution_chain(chain_node, names=None):
 
 def _fetch_evolution_chain(species):
     chain_url = species["evolution_chain"]["url"]
-    chain_data = _get(chain_url, f"evolution chain for {species['name']}")
-    return _walk_evolution_chain(chain_data["chain"])
+    chain = _get(chain_url, f"evolution chain for {species['name']}")["chain"]
+    return _walk_evolution_chain(chain), chain
 
 def _fetch_locations(pokedex_number):
     """
@@ -240,13 +241,14 @@ def _fetch_and_build_entry(pokedex_number, type_matchup_cache):
     """
     raw = _fetch_pokemon(pokedex_number)
     species = _fetch_species(raw)
-    evolution_chain = _fetch_evolution_chain(species)
+    evolution_chain, chain = _fetch_evolution_chain(species)
     type_matchups = _fetch_type_matchups(
         [t["type"]["name"] for t in raw["types"]], type_matchup_cache
     )
     locations = _fetch_locations(pokedex_number)
     forms = _fetch_forms(species, raw["name"].capitalize())
-    return _to_fixture_entry(raw, species, evolution_chain, type_matchups, locations, forms)
+    evolves_from = evolution_step(chain, species["name"])
+    return _to_fixture_entry(raw, species, evolution_chain, type_matchups, locations, forms, evolves_from)
 
 def _diff_fields(existing_entry, fresh_entry):
     """
@@ -325,7 +327,7 @@ def _fetch_forms(species, base_name):
     return sorted(forms, key=lambda form: form["pokeapi_id"])
 
 
-def _to_fixture_entry(raw, species, evolution_chain, type_matchups, locations, forms=None):
+def _to_fixture_entry(raw, species, evolution_chain, type_matchups, locations, forms=None, evolves_from=None):
     """Convert raw PokéAPI data into PokeDatabase's fixture shape."""
     try:
         level_fields = _pokemon_level_fields(raw)
@@ -363,6 +365,7 @@ def _to_fixture_entry(raw, species, evolution_chain, type_matchups, locations, f
             "base_happiness": species["base_happiness"],
             "type_effectiveness": type_matchups,
             "evolution_chain": evolution_chain,
+            "evolves_from": evolves_from or {},
             "ev_yield": level_fields["ev_yield"],
             "growth_rate": species.get("growth_rate", {}).get("name", ""),
             "held_items": level_fields["held_items"],

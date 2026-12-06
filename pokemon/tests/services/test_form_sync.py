@@ -165,7 +165,7 @@ class SyncFormsEndToEndTest(TestCase):
         with patch("pokemon.services.pokelance_client._fetch_pokemon", return_value=base), \
              patch("pokemon.services.pokelance_client._fetch_species", return_value={
                  **FixtureEntryFormsTest.SPECIES, **VARIETIES}), \
-             patch("pokemon.services.pokelance_client._fetch_evolution_chain", return_value=["Charizard"]), \
+             patch("pokemon.services.pokelance_client._fetch_evolution_chain", return_value=(["Charizard"], {"species": {"name": "charizard"}})), \
              patch("pokemon.services.pokelance_client._fetch_type_matchups", return_value={}), \
              patch("pokemon.services.pokelance_client._fetch_locations", return_value=[]), \
              patch("pokemon.services.pokelance_client._get", side_effect=fake_get):
