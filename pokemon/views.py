@@ -77,6 +77,48 @@ FORM_OVERRIDES = (
 )
 
 
+def _chain_stages(current):
+    """Stored Pok\u00e9mon of `current`'s evolution line, in chain order, each with its chain `species` name."""
+    chain = current.evolution_chain
+    matches = Q(name__in=chain)
+    for species in chain:
+        matches |= Q(name__istartswith=f"{species}-")
+    stored = list(Pokemon.objects.filter(matches))
+    stages = []
+    for species in chain:
+        exact = [p for p in stored if p.name.lower() == species.lower()]
+        # PokeAPI names some default varieties "<species>-<variety>", e.g. "Mimikyu-disguised".
+        suffixed = [
+            p for p in stored
+            if p.name.lower().startswith(f"{species.lower()}-") and p.evolution_chain == chain
+        ]
+        for pokemon in (exact or suffixed)[:1]:
+            stages.append({**pokemon_to_dict(pokemon), "species": species})
+    return stages
+
+
+def _evolution_columns(stages):
+    """Stages grouped by how many evolutions deep they are, so branches sit side by side."""
+    if not any(stage["evolves_from"] for stage in stages):
+        return [[stage] for stage in stages]  # no requirement data stored: keep the plain line
+    by_species = {stage["species"]: stage for stage in stages}
+
+    def depth(stage):
+        if not stage["evolves_from"]:
+            return 0
+        parent = by_species.get(stage["evolves_from"]["from"])
+        return 1 + (depth(parent) if parent else 0)
+
+    columns = {}
+    for stage in stages:
+        columns.setdefault(depth(stage), []).append(stage)
+    ordered = [columns[key] for key in sorted(columns)]
+    for previous, column in zip(ordered, ordered[1:]):
+        for stage in column:
+            stage["show_parent"] = len(previous) > 1  # the arrow alone no longer says which one
+    return ordered
+
+
 def _select_form(request, forms):
     """The form named by ?form=<slug> (case-insensitive), None for the base Pokémon; unknown slug -> 404."""
     slug = request.GET.get("form", "").strip().lower()
@@ -113,15 +155,7 @@ def pokemon_detail(request, name):
     )
     next = Pokemon.objects.filter(pokedex_number__gt=current.pokedex_number).first()
 
-    by_name = {
-        p.name.lower(): p
-        for p in Pokemon.objects.filter(name__in=current.evolution_chain)
-    }
-    evolution_chain = [
-        pokemon_to_dict(by_name[evo_name.lower()])
-        for evo_name in current.evolution_chain
-        if evo_name.lower() in by_name
-    ]
+    evolution_chain = _chain_stages(current)
 
     pokemon = pokemon_to_dict(current, include_related=True, form_moves=False)
     forms = list(current.forms.all())
@@ -154,6 +188,7 @@ def pokemon_detail(request, name):
         "next": pokemon_to_dict(next) if next else None,
         "previous": pokemon_to_dict(previous) if previous else None,
         "evolution_chain": evolution_chain,
+        "evolution_columns": _evolution_columns(evolution_chain),
         "type_defense_order": TYPE_DEFENSE_ORDER,
         "type_defenses": type_defenses,
         "display_name": display_name,

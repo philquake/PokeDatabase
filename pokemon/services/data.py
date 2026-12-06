@@ -20,7 +20,7 @@ POKEMON_FIELDS = [
     "pokedex_number", "name", "image", "category", "generation", "types",
     "base_stats", "stat_total", "abilities", "height_m", "weight_kg", "gender",
     "egg_groups", "catch_rate", "base_experience", "base_happiness",
-    "type_effectiveness", "evolution_chain", "ev_yield", "growth_rate", "held_items",
+    "type_effectiveness", "evolution_chain", "evolves_from", "ev_yield", "growth_rate", "held_items",
 ]
 MOVE_FIELDS = ["name", "version", "level_learnt", "method"]
 MOVE_INFO_FIELDS = ["name", "type", "damage_class", "power", "accuracy", "pp", "generation", "effect"]

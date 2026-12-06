@@ -8,6 +8,7 @@ This project is built around a simple but functional web experience:
 
 - browse a searchable Pokémon catalog
 - view detailed Pokémon information pages
+- see how each Pokémon evolves: level, item, trade and other requirements, with branches side by side
 - inspect stats, moves, evolution chains, and encounter data
 - sync or refresh dataset entries through a staff-only admin flow
 - store Pokémon, moves and encounters in a SQLite database, seeded from a JSON file

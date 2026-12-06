@@ -207,7 +207,7 @@ class FetchEvolutionChainTests(SimpleTestCase):
 
         mock_walk.assert_called_once_with(chain_data["chain"])
 
-        self.assertEqual(result, expected)
+        self.assertEqual(result, (expected, chain_data["chain"]))
         
 class FetchGenerationTests(SimpleTestCase):
 
@@ -530,7 +530,7 @@ class ToFixtureEntryTest(SimpleTestCase):
             "types", "base_stats", "stat_total", "abilities",
             "height_m", "weight_kg", "gender", "egg_groups",
             "catch_rate", "base_experience", "base_happiness",
-            "type_effectiveness", "evolution_chain", "moves", "locations"
+            "type_effectiveness", "evolution_chain", "evolves_from", "moves", "locations"
         ]
         for key in required_keys:
             self.assertIn(key, entry)
@@ -686,7 +686,7 @@ class SyncPokemonDataTest(SimpleTestCase):
         mock_load.return_value = {1}
         mock_fetch_pokemon.return_value = {"id": 999, "name": "dummy", "types": [{"type": {"name": "normal"}}],}
         mock_fetch_species.return_value = {"name": "dummy-species"}
-        mock_fetch_evolution_chain.return_value = ["Dummy"]
+        mock_fetch_evolution_chain.return_value = (["Dummy"], {"species": {"name": "dummy"}})
         mock_fetch_type_matchups.return_value = {
             "weaknesses": [], "resistances": [], "immunities": []
         }
