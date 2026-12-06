@@ -131,7 +131,7 @@
 
         <div><dt>EV yield</dt><dd>{% for stat, amount in pokemon.ev_yield.items %}{% if not forloop.first %}, {% endif %}{{ amount }} {{ stat }}{% empty %}&mdash;{% endfor %}</dd></div>
         <div><dt>Growth rate</dt><dd>{{ growth_rate_label|default:"&mdash;" }}</dd></div>
-        <div><dt>Wild held item</dt><dd>{% for item in pokemon.held_items %}{% if not forloop.first %}, {% endif %}{{ item }}{% empty %}&mdash;{% endfor %}</dd></div>
+        <div><dt>Wild held item</dt><dd>{% for item in pokemon.held_items %}{% if not forloop.first %}, {% endif %}<a class="held-item" href="{% url 'item_detail' item|name_slug %}">{{ item }}</a>{% empty %}&mdash;{% endfor %}</dd></div>
         <div><dt>EXP. to Lv. 100</dt><dd>{% if exp_to_100 %}{{ exp_to_100|floatformat:"0g" }}{% else %}&mdash;{% endif %}</dd></div>
       </dl>
       <p class="training-note">

@@ -68,7 +68,7 @@ class PokemonMove(models.Model):
 
     class Meta:
         ordering = ["id"]
-        indexes = [models.Index(fields=["pokemon", "version"])]
+        indexes = [models.Index(fields=["pokemon", "version"]), models.Index(fields=["name"])]
 
     def __str__(self):
         return f"{self.pokemon.name}: {self.name} ({self.version}, {self.method})"

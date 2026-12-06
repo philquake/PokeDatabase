@@ -23,6 +23,8 @@ urlpatterns = [
     path("abilities/<str:slug>/", views.ability_detail, name="ability_detail"),
     path("pokedex/<str:name>/", views.pokemon_detail, name="pokemon_detail"),
     path("pokedex/<str:name>/moves/<str:version>/", views.pokemon_moves_fragment, name="pokemon_moves_fragment"),
+    path("moves/<str:slug>/", views.move_detail, name="move_detail"),
+    path("items/<str:slug>/", views.item_detail, name="item_detail"),
     path("admin/sync/", views.admin_sync_pokemon, name="admin_sync_pokemon"),
 
 

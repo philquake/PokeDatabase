@@ -891,3 +891,4 @@
 @media (prefers-reduced-motion: reduce) {
   .form-chip { transition: none; }
 }
+.held-item { color: inherit; text-decoration: underline; text-underline-offset: 3px; }

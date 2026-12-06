@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% load static %}
+{% load pokemon_extras %}
 
 {% block extra_css %}
     <link href="{% static 'css/moves.css' %}" rel="stylesheet">
@@ -89,7 +90,7 @@
         <tbody>
           {% for move in page_obj %}
             <tr>
-              <td class="move-name">{{ move.name }}</td>
+              <td class="move-name"><a href="{% url 'move_detail' move.name|name_slug %}">{{ move.name }}</a></td>
               <td class="col-type"><span class="move-type type-{{ move.type|lower }}">{{ move.type|upper }}</span></td>
               <td class="col-cat">{% include "partials/move_category.html" with damage_class=move.damage_class %}</td>
               <td class="num pow">{% if move.power is None %}<span class="move-none">&mdash;</span>{% else %}{{ move.power }}{% endif %}</td>

@@ -24,5 +24,6 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path("team/", views.team_builder, name="team"),
     path("", RedirectView.as_view(url="/pokemon/", permanent=False)),  # Include the URLs from the pokemon app
+    path('api/', include('pokemon.api')),
     path('pokemon/', include('pokemon.urls')),  # Include the URLs from the pokemon app for pokemon_detail
 ]

@@ -3,6 +3,7 @@ Conversion between PokeDatabase's fixture-shaped Pokémon dicts (what the
 PokéAPI sync builds and what the templates read) and the database models.
 """
 
+import gzip
 import json
 from pathlib import Path
 
@@ -12,7 +13,8 @@ from pokemon.models import (
     Ability, FormMove, Item, Move, Pokemon, PokemonEncounter, PokemonForm, PokemonMove,
 )
 
-FIXTURE_PATH = Path(__file__).resolve().parent.parent.parent / "assets" / "static" / "fixtures" / "pokemon.json"
+SEED_DIR = Path(__file__).resolve().parent.parent.parent / "assets" / "static" / "fixtures"
+FIXTURE_PATH = SEED_DIR / "pokemon.json.gz"
 
 POKEMON_FIELDS = [
     "pokedex_number", "name", "image", "category", "generation", "types",
@@ -103,10 +105,26 @@ def _replace_forms(pokemon, forms):
     pokemon.forms.exclude(pk__in=keep).delete()
 
 
+def _read_json(path):
+    """Parse a JSON file, gzipped if its name ends in .gz."""
+    opener = gzip.open if str(path).endswith(".gz") else open
+    with opener(path, "rt", encoding="utf-8") as f:
+        return json.load(f)
+
+
+@transaction.atomic
+def import_seed(seed_dir=SEED_DIR):
+    """Load the whole committed dataset. All or nothing; returns {kind: rows read}."""
+    importers = {
+        "pokemon": import_pokemon_json, "moves": import_moves_json,
+        "abilities": import_abilities_json, "items": import_items_json,
+    }
+    return {kind: load(Path(seed_dir) / f"{kind}.json.gz") for kind, load in importers.items()}
+
+
 def import_pokemon_json(path=FIXTURE_PATH):
     """Load (or refresh) every Pokémon in a fixture-shaped JSON file into the database."""
-    with open(path, "r", encoding="utf-8") as f:
-        entries = json.load(f)
+    entries = _read_json(path)
     for entry in entries:
         save_pokemon_entry(entry)
     return len(entries)
@@ -131,8 +149,7 @@ def get_move_info(names):
 
 def import_moves_json(path):
     """Load (or refresh) move stats from a JSON list of move dicts."""
-    with open(path, "r", encoding="utf-8") as f:
-        entries = json.load(f)
+    entries = _read_json(path)
     for entry in entries:
         save_move_entry(entry)
     return len(entries)
@@ -156,8 +173,7 @@ def get_ability_info(names):
 
 def import_abilities_json(path):
     """Load (or refresh) ability effect text from a JSON list of ability dicts."""
-    with open(path, "r", encoding="utf-8") as f:
-        entries = json.load(f)
+    entries = _read_json(path)
     for entry in entries:
         save_ability_entry(entry)
     return len(entries)
@@ -176,8 +192,7 @@ def save_item_entry(entry):
 
 def import_items_json(path):
     """Load (or refresh) items from a JSON list of item dicts."""
-    with open(path, "r", encoding="utf-8") as f:
-        entries = json.load(f)
+    entries = _read_json(path)
     for entry in entries:
         save_item_entry(entry)
     return len(entries)

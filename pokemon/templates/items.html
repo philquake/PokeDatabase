@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% load static %}
+{% load pokemon_extras %}
 
 {% block extra_css %}
     <link href="{% static 'css/listing.css' %}" rel="stylesheet">
@@ -52,7 +53,7 @@
             <div class="item-card-head">
               {% if item.sprite %}<img src="{{ item.sprite }}" alt="" width="40" height="40" loading="lazy">{% else %}<span class="item-noimg" aria-hidden="true"></span>{% endif %}
               <div>
-                <h2 class="item-name">{{ item.name }}</h2>
+                <h2 class="item-name"><a href="{% url 'item_detail' item.name|name_slug %}">{{ item.name }}</a></h2>
                 <span class="item-category">{{ item.category_label }}</span>
               </div>
             </div>

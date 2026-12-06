@@ -143,7 +143,7 @@ python manage.py migrate
 python manage.py import_pokemon_json
 ```
 
-`import_pokemon_json` loads the seed file `assets/static/fixtures/pokemon.json` into `db.sqlite3`. It's safe to run again; existing Pokémon are updated, not duplicated.
+With no argument, `import_pokemon_json` loads the whole committed dataset from `assets/static/fixtures/*.json.gz` into `db.sqlite3`: all 1025 Pokémon with their alternate forms, learnsets and encounters, plus moves, abilities and items. No PokéAPI access is needed. It takes under a minute and is safe to run again; existing rows are updated, not duplicated.
 
 ### 5. Run the local server
 
@@ -186,6 +186,25 @@ Each detail page includes:
 
 Choose up to six stored Pokémon at `/team/`. The selected team lives in the URL as `?p=bulbasaur,charizard`, so teams can be shared without an account. The analysis summarizes team-wide defensive weaknesses, super-effective coverage from stored damaging move types, and stored Pokémon suggestions that cover gaps. Move coverage depends on move data being present; run `python manage.py sync_moves` to populate it.
 
+### Move and item pages
+
+Every move (`/pokemon/moves/<name>/`) shows its stats and the Pokémon that learn it. Every item (`/pokemon/items/<name>/`) shows its effect, cost and the wild Pokémon that hold it.
+
+### JSON API
+
+A read-only API lives under `/api/`:
+
+| Endpoint | Returns |
+| --- | --- |
+| `/api/pokemon/` | Paged list; filters `q`, `type` |
+| `/api/pokemon/<name or number>/` | One Pokémon with moves, encounters and forms |
+| `/api/types/`, `/api/types/<name>/` | Types, matchups and the Pokémon of a type |
+| `/api/moves/`, `/api/moves/<name>/` | Paged list (filter `q`) and one move |
+| `/api/abilities/`, `/api/abilities/<name>/` | Same for abilities |
+| `/api/items/`, `/api/items/<name>/` | Same for items |
+
+Names in URLs are hyphenated (`/api/moves/thunder-punch/`). Lists return 50 per page (`?page=2`).
+
 ### Staff sync
 
 The application includes a staff-only sync page at:
@@ -213,7 +232,7 @@ Pokémon data comes from [PokéAPI](https://pokeapi.co/) and is stored in SQLite
 - `PokemonMove` — one row per move / game version / learn method
 - `PokemonEncounter` — one row per wild encounter location / game version
 
-`assets/static/fixtures/pokemon.json` is a seed file only; the app never reads it at runtime. The models are also registered in the Django admin (`/admin/`).
+The gzipped JSON files in `assets/static/fixtures/` are seed files only; the app never reads them at runtime. The models are also registered in the Django admin (`/admin/`).
 
 ## Running Tests
 
@@ -366,18 +385,7 @@ Users could eventually:
 
 ### API
 
-A REST API could eventually allow other applications to access PokeDatabase's processed Pokémon information.
-
-Potential endpoints could include:
-
-```text
-/api/pokemon/
-/api/pokemon/{id}/
-/api/types/
-/api/abilities/
-/api/moves/
-/api/evolutions/
-```
+The read-only API described under [JSON API](#json-api) is in place.
 
 ---
 

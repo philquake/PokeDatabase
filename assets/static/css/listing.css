@@ -412,3 +412,10 @@
 @media (max-width: 767px) {
   .filters-forms { grid-template-columns: 1fr auto; }
 }
+
+/* Move / item detail facts */
+.detail-facts { display: flex; flex-wrap: wrap; gap: 16px 36px; margin: 0 0 24px; }
+.detail-facts dt { font-size: var(--text-xs); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-text-muted); }
+.detail-facts dd { margin: 4px 0 0; font-weight: 700; color: var(--color-white); }
+.list-card.detail-facts { padding-block: 16px; }
+.item-name a { color: inherit; text-decoration: underline; text-decoration-color: rgba(255, 255, 255, 0.35); text-underline-offset: 3px; }
