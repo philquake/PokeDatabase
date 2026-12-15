@@ -3,7 +3,7 @@
 Django Pokédex app (learning project, built test-first). Single app `pokemon`. Pokémon data
 lives in SQLite (`Pokemon`, `PokemonMove`, `PokemonEncounter` models), synced from PokéAPI and
 seeded from a JSON file. Owner: philquake.
-All development so far happened in 2026 (Aug 6 – Sep 9); see "2026 timeline" below.
+Development history: `docs/history.md`.
 
 ## Stack
 - Python 3.14 (CI pins 3.14.2), Django 6.0.7, SQLite (all Pokémon data + auth/admin), Bootstrap 5.3.5 (vendored in `assets/static/bootstrap-5.3.5-dist`), vanilla JS (`assets/static/js/main.js`). Fonts are self-hosted (OFL) in `assets/static/fonts/` via `css/fonts.css`: Fredoka (headings, `--font-display`), Inter (text, `--font-body`), DM Mono (dex numbers/footer, `--font-mono`); `base.html` preloads Fredoka + Inter. No Google Fonts requests.
@@ -47,7 +47,7 @@ All development so far happened in 2026 (Aug 6 – Sep 9); see "2026 timeline" b
   - `sync_pokemon_data(count=5, update_existing=True)`: pass 1 adds up to `count` missing Pokémon, lowest dex number first, up to `NATIONAL_DEX_SIZE` (1025); pass 2 re-fetches every stored Pokémon and saves only drifted/missing fields via `_diff_fields` (ignores `pokedex_number`). Saves each Pokémon as it goes, so a failed sync keeps its progress; returns `{"added": [...], "updated": [...]}`.
   - Forms: `_fetch_forms(species, base_name)` fetches every non-default entry of the species' `varieties` (one `/pokemon/{id}` request each; none for single-variety species or payloads without `varieties`), `_to_form_entry` flattens it (`classify_form` in `services/forms.py` sets slug/kind/label; the per-pokemon fields come from `_pokemon_level_fields`, shared with the base entry), results land in the entry's `forms` list and are saved/diffed like the other fields, so the existing update pass backfills forms for already-stored Pokémon. Costs extra requests per sync (about 200 forms across all species).
   - `GENERATIONS` covers gen I–IX; unknown generation raises.
-  - Training card fields (`ev_yield`, `growth_rate`, `held_items`) exist in the models/sync but the 201 seeded Pokémon don't have them yet — the page shows "—" until `sync_pokemon` (with update pass) backfills them from PokéAPI.
+  - Training card fields (`ev_yield`, `growth_rate`, `held_items`) show "—" for any Pokémon missing them until `sync_pokemon` (with update pass) backfills them from PokéAPI.
   - Known limits: `NATIONAL_DEX_SIZE` is hardcoded (raise it with a new generation); form encounters/locations aren't fetched; the admin sync page runs pass 2 inline, which will time out on a big DB — use the command.
 - `pokemon/services/versions.py` — `VERSION_GROUPS` table (slug → label, generation; includes both version *groups* used by moves, e.g. `red-blue`, and individual *games* used by wild encounters, e.g. `red`, `the-crown-tundra-sword`), `HM_NAMES`, `GROWTH_RATE_EXP_100`, and the builders `build_move_generations(moves, move_info=None)` (rows gain type/damage_class/power/accuracy/pp/effect from `move_info`; unknown moves keep None) / `build_location_generations(locations)` that return generation → game → sections/rows for the template. Unknown version slugs fall into the newest generation with a title-cased label. Newest generation and first game of each generation are flagged `active`.
 - `pokemon/templatetags/pokemon_extras.py` — `get_item` filter (dict lookup by variable key); `has_moves` / `has_encounters` tags are no longer used by the detail template (kept, tested).
@@ -56,7 +56,7 @@ All development so far happened in 2026 (Aug 6 – Sep 9); see "2026 timeline" b
 - Seed files `assets/static/fixtures/*.json.gz` (not read at runtime): the full dataset, all 1025 species with forms, moves and encounters, plus moves / abilities / items. Exported from a synced database with the `*_to_dict` helpers (one-off script, not committed). Fixture-shaped entry keys (also what `pokemon_to_dict` returns, plus `region`): `pokedex_number, name, image, category, generation, types, base_stats, stat_total, abilities[{name,hidden}], height_m, weight_kg, gender{female_pct,male_pct}|null, egg_groups, catch_rate, base_experience, base_happiness, type_effectiveness{weaknesses,resistances,immunities}, evolution_chain[names], ev_yield{stat:amount}, growth_rate (PokéAPI slug), held_items[names], moves[{name,version,level_learnt,method}], locations[{location,version,method,chance,min_level,max_level}]`. Names are capitalized; base_stats keys are `HP, Attack, Defense, Special Attack, Special Defense, Speed`.
 
 ## Claude Code skills
-- `.claude/skills/ui-ux-pro-max/` — UI/UX Pro Max skill (npm `uipro-cli` 2.2.3, from github.com/nextlevelbuilder/ui-ux-pro-max-skill), installed 2026-10-30 from the package's bundled assets (reviewed first: no network or shell calls in its Python scripts). `SKILL.md` + `data/*.csv` + `scripts/{search,core,design_system}.py`; Python 3 required. To update, re-download the package and re-render rather than running the CLI blindly.
+- `ui-ux-pro-max`: UI/UX Pro Max skill, installed globally (not in this repo).
 
 ## Tests
 - Tests that need Pokémon data subclass `pokemon.tests.helpers.PokemonDataTestCase` (loads `pokemon/tests/fixtures/sample_pokemon.json` — #1–6, #92–95, #100, #115 — once per class). Selenium tests call `load_sample_pokemon()` in `setUp`. Tests never read the full seed files. A `SimpleTestCase` can't touch the DB, so any test that renders a page (even via `assertRedirects`) must be a `TestCase`.
@@ -88,29 +88,6 @@ All development so far happened in 2026 (Aug 6 – Sep 9); see "2026 timeline" b
 - The cloud container's proxy blocks `pokeapi.co`, so `sync_pokemon` / `sync_moves` can't be run there; run them locally.
 - `__init__.py` files used to be gitignored, which broke `manage.py test pokemon.tests` on fresh clones (incl. CI). Fixed 2026-10-30 — keep every package's `__init__.py` committed.
 - `.gitignore` ignores `db.sqlite3` and personal `outline` notes; run `migrate` locally before using admin.
-
-## 2026 timeline
-- **Aug 6–7** — Project start: `pokemon_detail` page, dummy JSON data instead of hardcoded, first URL/view/search tests, error-message section.
-- **Aug 8** — URL routing moved to `pokemon/pokedex/`, messages moved into base, custom 404, nav tests, logo, home revamp (type emoji, random featured Pokémon), LICENSE, README.
-- **Aug 9–10** — Hero + featured Pokémon on home, collapsible search bar + JS, Bootstrap folder fix, browse section, `items` view/url, footer, EOP section.
-- **Aug 11–12** — `featured_pokemon` → `hero` rename, many view/test fixes (partial-context render bug → redirect, NULL explore_pokemon), custom 404 exception output, tests use `reverse()`. PR #6 merged.
-- **Aug 13** — Pokédex page + `pokedex.css`, per-page extra CSS. PR #9 merged.
-- **Aug 14–15** — Prev/next Pokémon tests, case-insensitive & nonexistent search tests, `/` redirects to `/pokemon/`.
-- **Aug 19** — Functional tests for detail page, templates-extend-base test, `override_settings` 404 test, views refactor.
-- **Aug 21** — Detail hero section + stat graph, admin-panel API sync, admin sync writes JSON fixture, stat template tag, fixture data updated.
-- **Aug 22–23** — Code cleanup, new header/navbar (Bootstrap sticky instead of custom JS), fixed tests writing the fixture, non-admin redirect to home.
-- **Aug 24** — Moves + locations on detail page, apisync & admin sync URL tests, templatetag redundancy reduction, Pokelance client unit tests.
-- **Aug 25–26** — Sync adds missing info + moves for all Pokémon, generation fetch tests, `get_item` tests, encounter locations loaded and displayed.
-- **Aug 27** — Sync reports added vs updated, variable renames, GitHub Actions coverage gate (80%), requirements updated, `django.yml` fix.
-- **Sep 9** — README restructured for clarity.
-- **Oct 30** — Added CLAUDE.md; pitfall fixes: committed `__init__.py` files (un-ignored), requirements.txt → UTF-8, mocked network call in sync test, README structure no longer lists untracked files.
-- **Oct 30** — Finished the detail page: Moves/Location tabs rebuilt from server-grouped data (generation → game tabs, level-up levels, TM/HM split, Gen IX), fixed Location tab (PokéAPI encounters use individual game names, template only looked for version groups so most games showed nothing), styled move cards/tables, responsive hero, filled the Training card fields (EV yield, growth rate, held items, EXP to Lv.100), page size 3 MB → 0.3 MB.
-- **Oct 30** — Moved data from the JSON file into SQLite: `Pokemon`/`PokemonMove`/`PokemonEncounter` models + migration, admin, `import_pokemon_json` and `sync_pokemon` commands, sync saves per Pokémon to the DB, Gen IX support, tests use a 12-Pokémon sample dataset. Detail-page HTML verified byte-identical to the JSON version.
-- **Oct 30** — UI/UX pass with the ui-ux-pro-max skill: a11y fixes on detail + home (alt text, focus rings, 44px touch targets, reduced motion, contrast), SVG icons replace emoji, hero tinted by type, real move/ability counts on home. Built the `Move` model + `sync_moves`, Moves list page, and move stats (type, category icon, power, accuracy, PP, effect) in the detail page's Moves tab with lazy per-game loading.
-- **Oct 30** — Built the remaining home-page sections: Types (list + chart + per-type page), Region (list + per-region page), Abilities (model, `sync_abilities`, list + detail), Competitive (stat rankings), Items (model, `sync_items`, browse page); Items added to the navbar.
-- **Oct 30** — Design pass (ui-ux-pro-max audit → Theme A): self-hosted Fredoka/Inter/DM Mono (Poppins was declared but never loaded), type-scale tokens, one AA-contrast type-colour set, Pokédex page restyled to the dark theme with Poké-red dex tags, flash messages moved under the header and styled, navbar search no longer clipped.
-- **Nov 9** — Alternate forms: `PokemonForm`/`FormMove` models, sync of PokéAPI varieties (regional variants, Megas, Gigantamax, others), `?form=` switcher on the detail page (types/stats/abilities/artwork/moves per form), `/pokemon/forms/` browse page.
-- **Nov 9** — Competitive tools: shareable team builder with type-coverage analysis and Pokémon suggestions, plus a 2–4 Pokémon comparison page with stat/type/weakness and move-overlap views.
 
 ## Completed roadmap features
 - **Evolution requirements** — `Pokemon.evolves_from` (`{"from", "methods"}`, `{}` = first stage), worded by `services/evolution.py` from PokéAPI `evolution_details` (default entries only); the detail page groups stages into columns by depth. `_fetch_evolution_chain` returns `(names, chain node)`.
