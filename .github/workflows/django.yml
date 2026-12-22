@@ -33,3 +33,19 @@ jobs:
       run: |
         coverage run manage.py test pokemon.tests
         coverage report --fail-under=80
+
+  image:
+    # Build the production image and check that it serves pages, the API and static files.
+    runs-on: ubuntu-24.04
+    steps:
+    - uses: actions/checkout@v4
+    - run: docker build -t pokedatabase .
+    - name: Smoke test
+      run: |
+        docker run -d --name app -p 8000:8000 -e DJANGO_SECRET_KEY=ci -e DJANGO_ALLOWED_HOSTS=localhost pokedatabase
+        trap 'docker logs app' ERR
+        curl -fsS --retry 10 --retry-delay 1 --retry-all-errors -o /dev/null http://localhost:8000/pokemon/
+        curl -fsS http://localhost:8000/api/pokemon/ | grep -q '"count": 1025'
+        curl -fsS "http://localhost:8000/team/?p=charizard,gengar" | grep -q 'Shared defensive weaknesses'
+        css=$(curl -fsS http://localhost:8000/pokemon/ | grep -oE '/static/css/styles[^"]+')
+        curl -fsS -o /dev/null "http://localhost:8000$css"
