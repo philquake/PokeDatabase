@@ -25,7 +25,7 @@ class PokemonDetailFunctionalTest(StaticLiveServerTestCase):
         ElementClickInterceptedException on long pages like pokemon_detail.
         """
         self.browser.execute_script(
-            "arguments[0].scrollIntoView({block: 'center'});", element
+            "arguments[0].scrollIntoView({block: 'center', behavior: 'instant'});", element
         )
         WebDriverWait(self.browser, 5).until(
             EC.element_to_be_clickable((By.ID, element.get_attribute("id")))
@@ -106,11 +106,11 @@ class PokemonDetailFunctionalTest(StaticLiveServerTestCase):
             lambda driver: driver.title == "Pokedex Entry - #95 Onix"
         )
 
-        self._scroll_and_click(self.browser.find_element(By.CLASS_NAME, "next"))  # -> Drowzee
+        self._scroll_and_click(self.browser.find_element(By.CLASS_NAME, "next"))  # -> Voltorb
         WebDriverWait(self.browser, 5).until(
-            lambda driver: driver.title == "Pokedex Entry - #96 Drowzee"
+            lambda driver: driver.title == "Pokedex Entry - #100 Voltorb"
         )
-        self.assertEqual(self.browser.title, "Pokedex Entry - #96 Drowzee")
+        self.assertEqual(self.browser.title, "Pokedex Entry - #100 Voltorb")
         
     def test_pokemon_gender_is_null(self):
         self.browser.get(self.live_server_url + reverse("pokemon_detail", kwargs={"name": "Voltorb"}))

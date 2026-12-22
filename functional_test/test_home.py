@@ -43,7 +43,7 @@ class HomePageTest(LiveServerTestCase):
         )
 
         image = self.browser.find_element(By.CLASS_NAME, "pokemon-image")
-        type = self.browser.find_element(By.CLASS_NAME, "type-emoji")
+        type = self.browser.find_element(By.CLASS_NAME, "pokemon-tag-type")
         pokedex_num = self.browser.find_element(By.CLASS_NAME, "pokemon-tag-id")
         top_stat = self.browser.find_element(By.CLASS_NAME, "pokemon-tag-stats")
         
@@ -104,9 +104,8 @@ class HomePageTest(LiveServerTestCase):
     def test_browse_card_content(self):
         self.browser.get(self.live_server_url + reverse("home"))
         resources = self.browser.find_element(By.CLASS_NAME, "resources")
-        links = resources.find_elements(By.TAG_NAME, "a")
-        self.assertEqual(
-        links[2].get_attribute("href"),"https://github.com/philquake")
+        links = [link.get_attribute("href") for link in resources.find_elements(By.TAG_NAME, "a")]
+        self.assertEqual(links, [self.live_server_url + reverse("api_index"), "https://github.com/philquake"])
         
         # resources = self.browser.find_element(By.CLASS_NAME, "community")
         # links = resources.find_elements(By.TAG_NAME, "a")
