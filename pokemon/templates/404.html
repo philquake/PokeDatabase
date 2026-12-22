@@ -1,9 +1,18 @@
 {% extends "base.html" %}
+{% load static %}
 
-{%block title%}Page Not Found{% endblock %}
+{% block extra_css %}<link href="{% static 'css/listing.css' %}" rel="stylesheet">{% endblock %}
+
+{% block title %}Page Not Found{% endblock %}
+
 {% block content %}
-    <h1>Page Not Found</h1>
-    <p>The page you're looking for doesn't exist.</p>
-    {{ exception }} 
-    <a href="{% url 'home' %}">Return Home</a>
+<section class="list-page">
+  <header class="list-header">
+    <h1 class="list-title">Page Not Found</h1>
+    <p class="list-subtitle">The page you're looking for doesn't exist.</p>
+    {# Django passes the bare class name when no URL matched; only show our own messages. #}
+    {% if exception != "Resolver404" %}<p class="list-subtitle">{{ exception }}</p>{% endif %}
+  </header>
+  <a class="list-reset" href="{% url 'home' %}">Return Home</a>
+</section>
 {% endblock %}
