@@ -39,35 +39,39 @@ TYPE_DEFENSE_ORDER = [
     ("Dragon", "DRA"), ("Dark", "DAR"), ("Steel", "STE"), ("Fairy", "FAI"),
 ]
 
-def home(request):
-    pokemon_count = Pokemon.objects.count()
+HERO_POOL = 40  # random Pokémon to pick hero slides from: enough to find different primary types
 
-    if pokemon_count:
-        random_pokemon = Pokemon.objects.order_by("?")
-        hero = pokemon_to_dict(random_pokemon.first())
-        hero["top_stats"] = sorted(
-            hero["base_stats"].items(), key=lambda stat: stat[1], reverse=True
+def _hero_slides(pokemon):
+    """Up to HERO_SLIDE_COUNT of the given Pokémon, one per primary type first so the hero changes colour."""
+    first_of_type, repeats, seen = [], [], set()
+    for p in pokemon:
+        primary = p.types[0] if p.types else None
+        (repeats if primary in seen else first_of_type).append(p)
+        seen.add(primary)
+
+    slides = [pokemon_to_dict(p) for p in (first_of_type + repeats)[:settings.HERO_SLIDE_COUNT]]
+    for slide in slides:
+        slide["top_stats"] = sorted(
+            slide["base_stats"].items(), key=lambda stat: stat[1], reverse=True
         )[:2]
-        featured_pokemon = [
-            pokemon_to_dict(p) for p in random_pokemon[:settings.FEATURED_POKEMON_COUNT]
-        ]
-        explore_pokemon = random_pokemon.values_list("name", flat=True).first()
-    else:
-        hero = None
-        featured_pokemon = []
-        explore_pokemon = ""
+    return slides
+
+
+def home(request):
+    random_pokemon = Pokemon.objects.order_by("?")
 
     context = {
-        "pokemon_count": pokemon_count,
+        "pokemon_count": Pokemon.objects.count(),
         "move_count": PokemonMove.objects.values("name").distinct().count(),
         "ability_count": len({
             ability["name"]
             for abilities in Pokemon.objects.values_list("abilities", flat=True)
             for ability in abilities
         }),
-        "hero": hero,
-        "featured_pokemon": featured_pokemon,
-        "explore_pokemon": explore_pokemon,
+        "hero_slides": _hero_slides(random_pokemon[:HERO_POOL]),
+        "featured_pokemon": [
+            pokemon_to_dict(p) for p in random_pokemon[:settings.FEATURED_POKEMON_COUNT]
+        ],
     }
     return render(request, "home.html", context)
 

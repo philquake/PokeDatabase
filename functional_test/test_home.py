@@ -1,3 +1,4 @@
+from django.contrib.staticfiles.testing import StaticLiveServerTestCase
 from django.test import LiveServerTestCase
 from selenium import webdriver
 from selenium.webdriver.common.by import By
@@ -130,3 +131,49 @@ class HomePageTest(LiveServerTestCase):
         view_all = self.browser.find_element(By.CLASS_NAME, "view-all")
         view_all.click()
         self.assertEqual(self.browser.current_url, self.live_server_url + reverse("pokedex"))
+
+
+class HomeHeroTest(StaticLiveServerTestCase):
+    """The hero slider needs main.js, which plain LiveServerTestCase doesn't serve."""
+
+    def setUp(self):
+        super().setUp()
+        load_sample_pokemon()
+        self.browser = webdriver.Chrome()
+
+    def tearDown(self):
+        self.browser.quit()
+        super().tearDown()
+
+    def _hero_name(self):
+        return self.browser.find_element(By.CSS_SELECTOR, ".flood-slide.is-active .pokemon-image").get_attribute("alt")
+
+    def test_hero_next_and_previous(self):
+        self.browser.get(self.live_server_url + reverse("home"))
+        wait = WebDriverWait(self.browser, 10)
+        idle = (By.CSS_SELECTOR, ".flood:not(.is-busy)")
+        first = self._hero_name()
+
+        wait.until(EC.element_to_be_clickable((By.CLASS_NAME, "flood-next"))).click()
+        wait.until(lambda driver: self._hero_name() != first)
+        wait.until(EC.presence_of_element_located(idle))
+        self.assertEqual(len(self.browser.find_elements(By.CSS_SELECTOR, ".flood-slide.is-active")), 1)
+
+        self.browser.find_element(By.CLASS_NAME, "flood-prev").click()
+        wait.until(lambda driver: self._hero_name() == first)
+
+    def test_hero_arrow_keys_and_dots(self):
+        self.browser.get(self.live_server_url + reverse("home"))
+        wait = WebDriverWait(self.browser, 10)
+        first = self._hero_name()
+        link = self.browser.find_element(By.CSS_SELECTOR, ".flood-slide.is-active .flood-open")
+        link.send_keys(Keys.ARROW_RIGHT)
+        wait.until(lambda driver: self._hero_name() != first)
+        # Focus follows to the new slide's link, so the keyboard keeps working.
+        self.assertIn(self._hero_name(), self.browser.switch_to.active_element.text)
+
+        wait.until(EC.presence_of_element_located((By.CSS_SELECTOR, ".flood:not(.is-busy)")))
+        dots = self.browser.find_elements(By.CLASS_NAME, "flood-dot")
+        dots[0].click()
+        wait.until(lambda driver: self._hero_name() == first)
+        self.assertEqual(dots[0].get_attribute("aria-current"), "true")

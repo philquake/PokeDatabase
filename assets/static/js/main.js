@@ -13,14 +13,11 @@ document.addEventListener('DOMContentLoaded', () => {
   initCompetitiveNavigation();
   initPokemonPickers();
   initNavSearch();
+  initFloodHero();
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduceMotion) return;
 
-  initHeroEntrance();
-  initStatCountUp();
-  initFloatingArt();
-  initVisualParallax();
   initCardEntrance();
   
 });
@@ -312,106 +309,112 @@ function initPokemonPickers() {
 }
 
 /* -----------------------------------------------------------
-   1. Hero entrance — staggered fade/slide-up on page load.
+   Home hero: one full-width slide per Pokémon, flooded with its type colour. The next slide is uncovered
+   by wiping the current one away while its layers drift at different speeds (data-shift). Reduced motion
+   swaps instantly. Without JS the first slide shows and the controls stay hidden.
 ----------------------------------------------------------- */
-function initHeroEntrance() {
-  const items = document.querySelectorAll('.hero-content > *');
-  if (!items.length) return;
+function initFloodHero() {
+  const hero = document.querySelector('.flood');
+  const slides = hero ? [...hero.querySelectorAll('.flood-slide')] : [];
+  if (!slides.length) return;
 
-  items.forEach((el, i) => {
-    el.style.opacity = '0';
-    el.style.transform = 'translateY(16px)';
-    el.style.transition = `opacity 600ms ease ${i * 90}ms, transform 600ms ease ${i * 90}ms`;
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        el.style.opacity = '1';
-        el.style.transform = 'translateY(0)';
-      });
+  // Size each giant name to fill the width (the CSS fallback only estimates it from the letter count).
+  const fitWords = () => {
+    slides.forEach((slide) => {
+      const word = slide.querySelector('.flood-word span');
+      word.style.fontSize = '100px';
+      word.style.fontSize = `${Math.min((hero.clientWidth * 93) / word.offsetWidth, hero.clientHeight * 0.58)}px`;
     });
-  });
-}
+  };
+  fitWords();
+  document.fonts.ready.then(fitWords);
+  window.addEventListener('resize', fitWords);
 
-/* -----------------------------------------------------------
-   2. Stat count-up — 1,025 / 898 / 305 animate from 0 when
-      they scroll into view.
------------------------------------------------------------ */
-function initStatCountUp() {
-  const stats = document.querySelectorAll('.stat-value');
-  if (!stats.length) return;
+  const controls = hero.querySelector('.flood-controls');
+  if (!controls) return;
+  controls.hidden = false;
 
-  const animate = (el) => {
-    const target = parseInt(el.textContent.replace(/,/g, ''), 10);
-    if (Number.isNaN(target)) return;
+  const dots = [...controls.querySelectorAll('.flood-dot')];
+  const status = hero.querySelector('.flood-status');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const layers = (slide) => [...slide.querySelectorAll('.flood-layer')];
+  const DURATION = 970;
+  // Share of the old slide covered over time: a slow start, a rush through the middle, a soft landing.
+  const TIMES = [0, 0.134, 0.278, 0.412, 0.546, 0.583, 0.62, 0.69, 0.79, 0.93, 1];
+  const COVER = [0, 0.012, 0.047, 0.105, 0.246, 0.55, 0.825, 0.9, 0.94, 0.975, 1];
+  let current = 0;
+  let busy = false;
 
-    const duration = 1200;
+  const coverAt = (t) => {
+    let i = 1;
+    while (i < TIMES.length - 1 && TIMES[i] < t) i += 1;
+    const k = (t - TIMES[i - 1]) / (TIMES[i] - TIMES[i - 1]);
+    return COVER[i - 1] + (COVER[i] - COVER[i - 1]) * k * k * (3 - 2 * k);
+  };
+
+  const show = (index, direction) => {
+    const next = (index + slides.length) % slides.length;
+    if (busy || next === current) return;
+    const from = slides[current];
+    const to = slides[next];
+    const moveFocus = from.contains(document.activeElement);
+
+    current = next;
+    from.classList.remove('is-active');
+    to.classList.add('is-active');
+    dots.forEach((dot, i) => dot.setAttribute('aria-current', String(i === next)));
+    status.textContent = `Showing ${to.dataset.name}`;
+    if (moveFocus) to.querySelector('.flood-open').focus({ preventScroll: true });
+    if (reduceMotion.matches) return;
+
+    busy = true;
+    hero.classList.add('is-busy');
+    from.classList.add('is-leaving');
     const start = performance.now();
-
     const step = (now) => {
-      const progress = Math.min((now - start) / duration, 1);
-      const eased = 1 - Math.pow(1 - progress, 3);
-      el.textContent = Math.floor(eased * target).toLocaleString();
-      if (progress < 1) requestAnimationFrame(step);
-      else el.textContent = target.toLocaleString();
-    };
+      const t = Math.min(Math.max((now - start) / DURATION, 0), 1);
+      const covered = coverAt(t) * 100;
+      const settle = Math.min(Math.max((t - 0.5) / 0.42, 0), 1);
+      const remaining = (1 - settle) ** 2;
 
+      from.style.clipPath = direction > 0 ? `inset(0 ${covered}% 0 0)` : `inset(0 0 0 ${covered}%)`;
+      layers(from).forEach((layer) => { layer.style.transform = `translateX(${-direction * covered * 0.14}%)`; });
+      layers(to).forEach((layer) => {
+        layer.style.transform = `translateX(${direction * remaining * layer.dataset.shift * 100}%)`;
+      });
+
+      if (t < 1) {
+        requestAnimationFrame(step);
+        return;
+      }
+      from.classList.remove('is-leaving');
+      from.style.clipPath = '';
+      [...layers(from), ...layers(to)].forEach((layer) => { layer.style.transform = ''; });
+      hero.classList.remove('is-busy');
+      busy = false;
+    };
     requestAnimationFrame(step);
   };
 
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) {
-        animate(entry.target);
-        observer.unobserve(entry.target);
-      }
-    });
-  }, { threshold: 0.6 });
+  controls.querySelector('.flood-prev').addEventListener('click', () => show(current - 1, -1));
+  controls.querySelector('.flood-next').addEventListener('click', () => show(current + 1, 1));
+  dots.forEach((dot, i) => dot.addEventListener('click', () => show(i, i > current ? 1 : -1)));
 
-  stats.forEach((el) => observer.observe(el));
-}
-
-/* -----------------------------------------------------------
-   3. Floating art — gentle bob on the featured Pokémon slot.
------------------------------------------------------------ */
-function initFloatingArt() {
-  const art = document.querySelector('.pokemon-image-wrap');
-  if (!art) return;
-
-  art.style.animation = 'float 4.5s ease-in-out infinite';
-
-  const styleSheet = document.createElement('style');
-  styleSheet.textContent = `
-    @keyframes float {
-      0%, 100% { transform: translateY(0px); }
-      50%      { transform: translateY(-14px); }
-    }
-  `;
-  document.head.appendChild(styleSheet);
-}
-
-/* -----------------------------------------------------------
-   4. Visual parallax — stat tags drift with cursor movement.
------------------------------------------------------------ */
-function initVisualParallax() {
-  const visual = document.querySelector('.hero-visual');
-  const tags = document.querySelectorAll('.pokemon-tag');
-  if (!visual || !tags.length) return;
-
-  visual.addEventListener('mousemove', (e) => {
-    const rect = visual.getBoundingClientRect();
-    const x = (e.clientX - rect.left) / rect.width - 0.5;
-    const y = (e.clientY - rect.top) / rect.height - 0.5;
-
-    tags.forEach((tag, i) => {
-      const depth = (i + 1) * 6;
-      tag.style.transform = `translate(${x * depth}px, ${y * depth}px)`;
-      tag.style.transition = 'transform 200ms ease-out';
-    });
+  hero.addEventListener('keydown', (event) => {
+    if (event.target.matches('input')) return;
+    if (event.key === 'ArrowRight') show(current + 1, 1);
+    if (event.key === 'ArrowLeft') show(current - 1, -1);
   });
 
-  visual.addEventListener('mouseleave', () => {
-    tags.forEach((tag) => {
-      tag.style.transform = 'translate(0, 0)';
-    });
+  let swipeStart = null;
+  hero.addEventListener('pointerdown', (event) => {
+    swipeStart = event.pointerType === 'touch' && !event.target.matches('input') ? event.clientX : null;
+  });
+  hero.addEventListener('pointerup', (event) => {
+    if (swipeStart === null) return;
+    const distance = event.clientX - swipeStart;
+    swipeStart = null;
+    if (Math.abs(distance) > 50) show(current + (distance < 0 ? 1 : -1), distance < 0 ? 1 : -1);
   });
 }
 

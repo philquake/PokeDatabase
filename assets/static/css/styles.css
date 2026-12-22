@@ -407,146 +407,11 @@ img {
   }
 }
 
-/* ===== Hero (home.html) ===== */
-
-.hero {
-  background: radial-gradient(120% 100% at 75% 30%, #241a3a 0%, var(--color-bg-hero-top) 40%, var(--color-bg-hero-bottom) 100%);
-  padding: 45px 48px;
-  overflow: hidden;
-  position: relative;
-}
-
-.hero-inner {
-  max-width: 1440px;
-  margin: 0 auto;
-  display: grid;
-  grid-template-columns: 1.1fr 1fr;
-  align-items: center;
-  gap: 40px;
-}
-
-.badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 18px;
-  border: 1px solid rgba(244, 196, 48, 0.35);
-  border-radius: var(--radius-pill);
-  background: rgba(244, 196, 48, 0.08);
-  color: var(--color-yellow);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  margin-bottom: 28px;
-}
-
-.hero-title {
-  font-family: var(--font-display);
-  font-size: clamp(2.5rem, 5vw, 4.2rem);
-  line-height: 1.08;
-  font-weight: 800;
-  margin-bottom: 24px;
-}
-
-.hero-title-accent {
-  color: var(--color-yellow);
-}
-
-.hero-subtitle {
-  color: var(--color-text-muted);
-  font-size: var(--text-lg);
-  line-height: 1.6;
-  max-width: 520px;
-  margin-bottom: 36px;
-}
-
-.search-form {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: var(--color-panel);
-  border: 1px solid var(--color-panel-border);
-  border-radius: var(--radius-sm);
-  padding: 8px 8px 8px 20px;
-  max-width: 640px;
-  margin-bottom: 24px;
-  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
-}
-
-.search-form:focus-within {
-  border-color: var(--color-yellow);
-  box-shadow: 0 0 0 3px rgba(244, 196, 48, 0.15);
-}
-
-.search-icon {
-  display: inline-flex;
-  color: var(--color-text-muted);
-}
-
-.search-input {
-  flex: 1;
-  background: transparent;
-  border: none;
-  outline: none;
-  color: var(--color-white);
-  font-size: var(--text-base);
-  font-family: var(--font-body);
-  padding: 10px 0;
-}
-
-.search-input::placeholder {
-  color: var(--color-text-muted);
-}
-
-.hero-class {
-  display: flex;
-  gap: 16px;
-  margin-bottom: 48px;
-}
-
-.stats-row {
-  display: flex;
-  gap: 48px;
-}
-
-.stat-value {
-  font-family: var(--font-display);
-  font-size: var(--text-3xl);
-  font-weight: 800;
-  color: var(--color-yellow);
-}
-
+/* The home hero lives in home_hero.css. These two are also used by the Pokédex and detail pages. */
 .stat-label {
   color: var(--color-text-muted);
   font-size: var(--text-base);
   margin-top: 2px;
-}
-
-.hero-visual {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 480px;
-}
-
-.pokemon-image-wrap {
-  width: 100%;
-  max-width: 480px;
-  aspect-ratio: 1 / 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  /* placeholder styling until real artwork is dropped into static/img/ */
-  border: 1px dashed var(--color-panel-border);
-  border-radius: var(--radius-md);
-  background: radial-gradient(circle at 50% 55%, rgba(255, 138, 61, 0.12), transparent 65%);
-}
-
-.pokemon-image {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
 }
 
 .pokemon-tag {
@@ -561,34 +426,6 @@ img {
   font-size: var(--text-base);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
   z-index: 2;
-}
-
-.pokemon-tag-type {
-  top: 6%;
-  left: 2%;
-  color: var(--color-fire-text);
-}
-
-.pokemon-tag-id {
-  top: 4%;
-  right: 4%;
-  color: var(--color-white);
-  background: #12162b;
-}
-
-.pokemon-tag-stats {
-  bottom: 10%;
-  left: 4%;
-  color: #ff9d5c;
-  background: #1a1428;
-}
-
-.home-divider {
-  width: 100%;
-  height: 20px;
-  background: var(--color-panel);
-  clip-path: ellipse(55% 100% at 50% 100%);
-  margin-top: 1rem;
 }
 
 /* ===== Featured Pokémon (home.html) ===== */
@@ -735,24 +572,24 @@ img {
 }
 
 /* ===== Pokémon type colours: the single source (every label >= 4.5:1). Used by chips, tiles, the chart, cards. ===== */
-.type-normal    { background: #a3a15a; color: #14172b; }
-.type-fire      { background: #f2703c; color: #14172b; }
-.type-water     { background: #4a90d9; color: #14172b; }
-.type-electric  { background: #f5d130; color: #14172b; }
-.type-grass     { background: #6fbf5c; color: #14172b; }
-.type-ice       { background: #7fd6d6; color: #14172b; }
-.type-fighting  { background: #b5502f; color: #ffffff; }
-.type-poison    { background: #8b3fc4; color: #ffffff; }
-.type-ground    { background: #c9973f; color: #14172b; }
-.type-flying    { background: #93a9c9; color: #14172b; }
-.type-psychic   { background: #e85f95; color: #14172b; }
-.type-bug       { background: #8fb03e; color: #14172b; }
-.type-rock      { background: #a89361; color: #14172b; }
-.type-ghost     { background: #7b5ec4; color: #ffffff; }
-.type-dragon    { background: #6a5bd6; color: #ffffff; }
-.type-dark      { background: #4a4658; color: #ffffff; }
-.type-steel     { background: #8993a4; color: #14172b; }
-.type-fairy     { background: #eda3d0; color: #14172b; }
+.type-normal    { --type-color: #a3a15a; background: var(--type-color); color: #14172b; }
+.type-fire      { --type-color: #f2703c; background: var(--type-color); color: #14172b; }
+.type-water     { --type-color: #4a90d9; background: var(--type-color); color: #14172b; }
+.type-electric  { --type-color: #f5d130; background: var(--type-color); color: #14172b; }
+.type-grass     { --type-color: #6fbf5c; background: var(--type-color); color: #14172b; }
+.type-ice       { --type-color: #7fd6d6; background: var(--type-color); color: #14172b; }
+.type-fighting  { --type-color: #b5502f; background: var(--type-color); color: #ffffff; }
+.type-poison    { --type-color: #8b3fc4; background: var(--type-color); color: #ffffff; }
+.type-ground    { --type-color: #c9973f; background: var(--type-color); color: #14172b; }
+.type-flying    { --type-color: #93a9c9; background: var(--type-color); color: #14172b; }
+.type-psychic   { --type-color: #e85f95; background: var(--type-color); color: #14172b; }
+.type-bug       { --type-color: #8fb03e; background: var(--type-color); color: #14172b; }
+.type-rock      { --type-color: #a89361; background: var(--type-color); color: #14172b; }
+.type-ghost     { --type-color: #7b5ec4; background: var(--type-color); color: #ffffff; }
+.type-dragon    { --type-color: #6a5bd6; background: var(--type-color); color: #ffffff; }
+.type-dark      { --type-color: #4a4658; background: var(--type-color); color: #ffffff; }
+.type-steel     { --type-color: #8993a4; background: var(--type-color); color: #14172b; }
+.type-fairy     { --type-color: #eda3d0; background: var(--type-color); color: #14172b; }
 
 /* ===== Damage multiplier boxes: shared by the Types chart and the Pokémon page defence grid =====
    2 / 1/2 / 0 are the chart's classic colours; 4 and 1/4 are the stronger shades of 2 and 1/2. Labels are all >= 4.5:1. */
@@ -837,25 +674,13 @@ footer {
     grid-template-columns: repeat(2, 1fr);
   }
 
-  .hero-inner {
-    grid-template-columns: 1fr;
-  }
-
-  .hero-visual {
-    min-height: 320px;
-  }
 }
 
 @media (max-width: 640px) {
   .site-navbar,
-  .hero,
   .featured {
     padding-left: 20px;
     padding-right: 20px;
-  }
-
-  .hero-ctas {
-    flex-direction: column;
   }
 
   .featured-header {
@@ -867,13 +692,6 @@ footer {
     grid-template-columns: 1fr;
   }
 
-  .stats-row {
-    gap: 28px;
-  }
-
-  .search-form {
-    flex-wrap: wrap;
-  }
 }
 
 /* ===== Reduced motion ===== */
@@ -1012,17 +830,12 @@ footer {
 
 /* ===== Icons (inline SVG) ===== */
 .icon { display: block; flex: none; }
-.badge-icon, .eyebrow-icon { display: inline-flex; }
+.eyebrow-icon { display: inline-flex; }
 .eyebrow-icon .icon { fill: currentColor; width: 0.9em; height: 0.9em; }
-.badge-icon .icon { width: 1.1em; height: 1.1em; }
-.search-icon .icon { width: 1.25rem; height: 1.25rem; }
 .browse-card-type-icon { color: #b93a20; transition: color var(--transition-fast), transform var(--transition-fast); }
 .browse-card-type-icon .icon { width: 1.75rem; height: 1.75rem; }
 .browse-card:hover .browse-card-type-icon { color: var(--color-yellow); }
 
-/* Hero tag: coloured dot instead of a type emoji */
-.pokemon-tag-type { display: inline-flex; align-items: center; gap: 8px; }
-.type-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
 
 /* Eyebrow on the light "Browse" section needs a darker orange for 4.5:1 */
 .browse .eyebrow { color: var(--color-red-strong); }
@@ -1039,7 +852,6 @@ footer {
   outline-offset: 3px;
   border-radius: var(--radius-sm);
 }
-.search-input:focus-visible { outline: none; } /* ring is drawn by .search-form:focus-within */
 .search-icon-nav { display: inline-flex; min-width: 44px; min-height: 44px; align-items: center; justify-content: center; }
 .search-icon-nav .icon { width: 1.25rem; height: 1.25rem; }
 .search-icon-nav:focus-visible { outline: 2px solid var(--color-yellow); outline-offset: 2px; }

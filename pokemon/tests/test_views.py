@@ -6,6 +6,7 @@ from django.test import RequestFactory
 from django.http import Http404
 from pokemon.views import pokemon_detail, calculate_stat_range, group_hm_tm_moves
 from pokemon.services.pokelance_client import PokelanceAPIError
+from pokemon.services.types import TYPES
 from pokemon.templatetags.pokemon_extras import get_item
 from django.test import TestCase
 from django.contrib.auth import get_user_model
@@ -780,8 +781,7 @@ class HomeViewTest(PokemonDataTestCase):
             "pokemon_count",
             "move_count",
             "ability_count",
-            "explore_pokemon",
-            "hero",
+            "hero_slides",
             "featured_pokemon",
         ]
 
@@ -795,18 +795,15 @@ class HomeViewTest(PokemonDataTestCase):
         self.assertIsInstance(context["pokemon_count"], int)
         self.assertIsInstance(context["move_count"], int)
         self.assertIsInstance(context["ability_count"], int)
-        self.assertIsInstance(context["explore_pokemon"], str)
-        self.assertIsInstance(context["hero"], dict)
+        self.assertIsInstance(context["hero_slides"], list)
         self.assertIsInstance(context["featured_pokemon"], list)
         
     def test_home_context_has_data(self):
         response = self.client.get(reverse("home"))
         context = response.context
 
-        self.assertIsNotNone(context["hero"])
-
+        self.assertTrue(context["hero_slides"])
         self.assertTrue(context["featured_pokemon"])
-        self.assertTrue(context["explore_pokemon"])
         self.assertTrue(context["pokemon_count"])
         
     def test_home_counts_distinct_moves_and_abilities(self):
@@ -831,12 +828,48 @@ class HomeViewTest(PokemonDataTestCase):
             settings.FEATURED_POKEMON_COUNT
         )
 
+    def test_hero_slides_are_unique_and_prefer_different_types(self):
+        # The sample has 12 Pokémon but only 6 primary types, so a full hero must use each type once.
+        for _ in range(5):
+            slides = self.client.get(reverse("home")).context["hero_slides"]
+            self.assertEqual(len(slides), settings.HERO_SLIDE_COUNT)
+            self.assertEqual(len({s["name"] for s in slides}), len(slides))
+            available = len({p.types[0] for p in Pokemon.objects.all()})
+            self.assertEqual(
+                len({s["types"][0] for s in slides}), min(available, settings.HERO_SLIDE_COUNT)
+            )
+
+    def test_hero_slides_fill_up_when_types_repeat(self):
+        Pokemon.objects.exclude(types__0="Fire").delete()
+        slides = self.client.get(reverse("home")).context["hero_slides"]
+        self.assertEqual(len(slides), min(Pokemon.objects.count(), settings.HERO_SLIDE_COUNT))
+        self.assertGreater(len(slides), 1)
+
+    def test_hero_slide_content(self):
+        response = self.client.get(reverse("home"))
+        self.assertContains(response, "flood-slide", count=settings.HERO_SLIDE_COUNT)
+        self.assertContains(response, "flood-slide is-active", count=1)
+        for slide in response.context["hero_slides"]:
+            self.assertEqual(
+                [value for _, value in slide["top_stats"]],
+                sorted(slide["base_stats"].values(), reverse=True)[:2],
+            )
+            self.assertContains(response, f'href="{reverse("pokemon_detail", args=[slide["name"]])}"')
+            self.assertContains(response, f'#type-shape-{slide["types"][0].lower()}"')
+
+    def test_every_type_has_a_hero_shape(self):
+        html = self.client.get(reverse("home")).content.decode()
+        for name in TYPES:
+            self.assertIn(f'id="type-shape-{name.lower()}"', html)
+
 class HomeViewEmptyDatabaseTest(TestCase):
 
     def test_home_view_has_empty_featured_grid_when_no_pokemon(self):
         response = self.client.get(reverse("home"))
         self.assertEqual(response.context["featured_pokemon"], [])
-        self.assertIsNone(response.context["hero"])
+        self.assertEqual(response.context["hero_slides"], [])
+        self.assertNotContains(response, "flood-slide")
+        self.assertContains(response, 'class="search-input"')
 
     def test_home_counts_are_zero_when_no_pokemon(self):
         response = self.client.get(reverse("home"))
