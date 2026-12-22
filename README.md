@@ -28,6 +28,8 @@ The app is designed as a practical Django project with an emphasis on data handl
 - Shareable comparisons for 2–4 Pokémon, including stats, weaknesses, and stored move overlap
 - SQLite-backed data models (Pokémon, moves, encounters) with Django admin
 - Staff sync UI for refreshing Pokémon data
+- Type effectiveness chart, per-type matchup pages, and stacked dual-type defenses on every Pokémon page
+- Read-only JSON API at `/api/`
 - Anonymous, shareable team builder at `/team/` with defensive weaknesses, stored move-type coverage, and coverage suggestions
 - Django test suite for application and view-level validation
 
@@ -225,6 +227,27 @@ python manage.py sync_pokemon --count 20 --no-update # only add new Pokémon
 
 Each Pokémon is saved as soon as it's fetched, so an interrupted sync keeps its progress.
 
+## Deployment
+
+The `Dockerfile` builds a self-contained production image: gunicorn, static files served by WhiteNoise, and the SQLite database already seeded. It runs on any Docker host.
+
+```bash
+docker build -t pokedatabase .
+docker run -p 8000:8000 -e DJANGO_SECRET_KEY=change-me -e DJANGO_ALLOWED_HOSTS=localhost pokedatabase
+```
+
+| Variable | Meaning |
+| --- | --- |
+| `DJANGO_DEBUG` | Defaults to on for local development; the image sets it to `0` |
+| `DJANGO_SECRET_KEY` | Required when debug is off |
+| `DJANGO_ALLOWED_HOSTS` | Comma-separated hostnames (Render's own hostname is added automatically) |
+
+`render.yaml` describes a free [Render](https://render.com/) web service:
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/philquake/PokeDatabase)
+
+Render generates the secret key and redeploys `main` after CI passes. The free plan sleeps when idle, so the first visit after a break is slow. Each deploy starts from the committed seed, so changes made to the database on the server (users, staff syncs) do not last; to update the data, sync locally and commit new seed files.
+
 ## Data Source
 
 Pokémon data comes from [PokéAPI](https://pokeapi.co/) and is stored in SQLite through three models in `pokemon/models.py`:
@@ -247,7 +270,7 @@ You can also target a specific app or test module if needed.
 
 ## Notes
 
-- The project uses SQLite for local development.
+- The project uses SQLite, locally and in production, where the data is read-only for visitors.
 - Static assets are served from the `assets/static` directory.
 - UI sections such as type, region, abilities, moves, competitive, and items pages are present in the app structure and may be expanded over time.
 - This project is suitable for learning Django, API-driven data handling, template logic, and test-driven development.
@@ -278,7 +301,7 @@ The project uses **Selenium** for browser-based functional testing.
 Example:
 
 ```bash
-python manage.py test functional_tests
+python manage.py test functional_test
 ```
 
 Functional tests can be used to verify workflows such as:
@@ -366,8 +389,6 @@ Expand the available information for each Pokémon:
 
 A future version could provide tools for competitive players:
 
-* Team building
-* Type coverage
 * Nature information
 * Ability analysis
 * Move sets
@@ -380,7 +401,7 @@ Users could eventually:
 
 * Create accounts
 * Save favorite Pokémon
-* Build Pokémon teams
+* Save Pokémon teams
 * Save custom searches
 * Track competitive builds
 
@@ -481,7 +502,7 @@ git push
 
 Pokémon and all related names, characters, images, and trademarks are the property of their respective owners, including **Nintendo, Game Freak, and Creatures Inc.**
 
-PokeDatabase is an independent educational/development project and is not affiliated with or endorsed by Nintendo, Game Freak, Creatures Inc., or The Pokémon Company.
+PokeDatabase is a non-commercial portfolio project: it is not for sale and carries no ads or payments. The MIT license covers this repository's code only, not Pokémon names, artwork or data. It is not affiliated with or endorsed by Nintendo, Game Freak, Creatures Inc., or The Pokémon Company.
 
 Pokémon data is sourced or inspired by publicly available resources, including the [PokéAPI](https://pokeapi.co/).
 

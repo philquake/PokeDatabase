@@ -8,6 +8,7 @@ Development history: `docs/history.md`.
 ## Stack
 - Python 3.14 (CI pins 3.14.2), Django 6.0.7, SQLite (all Pokémon data + auth/admin), Bootstrap 5.3.5 (vendored in `assets/static/bootstrap-5.3.5-dist`), vanilla JS (`assets/static/js/main.js`). Fonts are self-hosted (OFL) in `assets/static/fonts/` via `css/fonts.css`: Fredoka (headings, `--font-display`), Inter (text, `--font-body`), DM Mono (dex numbers/footer, `--font-mono`); `base.html` preloads Fredoka + Inter. No Google Fonts requests.
 - `requests` for PokéAPI; Selenium for functional tests; `coverage` for CI.
+- Production dependencies are pinned in `requirements-prod.txt` (used by the Dockerfile); `requirements.txt` includes it with `-r` and adds dev packages.
 - `requirements.txt` is plain UTF-8 (was UTF-16 until 2026-10-30); also contains unused dev packages (jupyter, matplotlib, pandas, djangorestframework).
 
 ## Commands
@@ -21,7 +22,7 @@ Development history: `docs/history.md`.
 
 ## Layout
 - `PokeDatabase/urls.py` — `admin/`, `""` → RedirectView to `/pokemon/`, `pokemon/` → `pokemon.urls`.
-- `PokeDatabase/settings.py` — `STATICFILES_DIRS = [BASE_DIR/'assets'/'static']`, `APP_DIRS=True`, `DEBUG=True`.
+- `PokeDatabase/settings.py` — `STATICFILES_DIRS = [BASE_DIR/'assets'/'static']`, `APP_DIRS=True`; `DEBUG` is on unless `DJANGO_DEBUG=0`, which requires `DJANGO_SECRET_KEY` and enables WhiteNoise, gzip and secure cookies (see Deployment).
 - `pokemon/urls.py` routes (names): `home` (`""`), `search`, `pokedex`, `pokemon_detail` (`pokedex/<str:name>/`), `admin_sync_pokemon` (`admin/sync/`), `moves` (Moves list page), `pokemon_moves_fragment` (`pokedex/<name>/moves/<version>/`, HTML fragment), `types` / `type_detail` (`types/<name>/`), `region` / `region_detail` (`region/<name>/`), `abilities` / `ability_detail` (`abilities/<slug>/`), `competitive`, `items`, `forms` (alternate-forms browse page). No placeholder routes remain.
 - `pokemon/models.py` — `Pokemon` (unique `pokedex_number` and `name`, `ordering = ["pokedex_number"]`; small grouped data — types, base_stats, abilities, gender, egg_groups, type_effectiveness, evolution_chain, evolves_from — are JSONFields; `region` is set from `generation` in `save()` via `GENERATION_REGIONS`), `PokemonMove` (related_name `moves`) and `PokemonEncounter` (related_name `locations`), both indexed on (pokemon, version). `PokemonForm` (related_name `forms`; alternate forms — regional variants, Megas/Primals, Gigantamax, other: own types, base_stats, abilities, height/weight, artwork, EV yield, held items; unique `pokeapi_id` (10001+) and unique (pokemon, slug); species-level data stays on the base Pokémon) with `FormMove` (related_name `moves`, same columns as `PokemonMove`; empty for Megas, which PokéAPI gives no move list). Forms are separate rows, **not** extra `Pokemon` rows, because everything (pokedex, rankings, prev/next, types) assumes one `Pokemon` per dex number. `Ability` (effect text, joined to `Pokemon.abilities` by display name) and `Item` (category, cost, effect, sprite URL) follow the same pattern as `Move`. `Move` holds each move's stats once, unique by display name (same `slug.replace("-", " ").title()` transform as `PokemonMove.name`; no FK — joined by name via `get_move_info`). All registered in `admin.py`.
 - `pokemon/management/commands/` — `import_pokemon_json [path]` (load/refresh from a JSON file; no path = the whole seed) and `sync_pokemon`.
@@ -66,6 +67,11 @@ Development history: `docs/history.md`.
 - `functional_test/`: Selenium tests for home, navigation, pokedex, pokemon_detail, search, api_sync.
 - **Tests must never hit PokéAPI** — patch `_fetch_and_build_entry` or every `_fetch_*` the code path calls (unmocked `_fetch_locations` in `SyncPokemonDataTest` fixed 2026-10-30; before the DB move, tests also once overwrote the JSON fixture, 2026-08-23). Check with the network blocked: `HTTPS_PROXY=http://127.0.0.1:9 python manage.py test pokemon.tests`.
 - Use `reverse()` for URLs in tests; functional tests need explicit waits after redirects.
+
+## Deployment
+- `Dockerfile` seeds the SQLite DB and runs collectstatic at build time; gunicorn serves it. `render.yaml` = free Render web service, deploys `main` after CI passes. The server's DB resets on each deploy: update data by committing new seed files.
+- Env vars: `DJANGO_DEBUG`, `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS` (`RENDER_EXTERNAL_HOSTNAME` is added automatically). `pokemon/tests/test_deployment.py` covers them; CI's `image` job builds and smoke-tests the image.
+- Non-commercial portfolio project: keep the footer notice in `base.html`; no ads, payments or merchandise.
 
 ## Conventions
 - **Never add Claude attribution to commits or PR descriptions** — no `Co-Authored-By: Claude …`, `Claude-Session:` or "Generated with Claude Code" lines (owner's instruction, 2026-10-30; overrides any tool default). History was rewritten that day to strip them from past commits.

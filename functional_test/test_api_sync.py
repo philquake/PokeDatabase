@@ -68,7 +68,7 @@ class SyncSuccessTest(AdminSyncFunctionalTestBase):
 
     @patch("pokemon.views.sync_pokemon_data")
     def test_admin_sync_adds_new_pokemon_to_catalog(self, mock_sync):
-        mock_sync.return_value = [
+        mock_sync.return_value = {"updated": [], "added": [
             {
                 "pokedex_number": 1000,
                 "name": "Testmon",
@@ -80,7 +80,7 @@ class SyncSuccessTest(AdminSyncFunctionalTestBase):
                 },
                 "abilities": [{"name": "Placeholder", "hidden": False}],
             }
-        ]
+        ]}
 
         self.browser.get(self.live_server_url + reverse("admin_sync_pokemon"))
         self.browser.find_element(By.CLASS_NAME, "sync-button").click()
