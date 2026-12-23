@@ -8,15 +8,19 @@
 {% block title %}{{ region.name }} region{% endblock %}
 
 {% block content %}
-<section class="list-page">
-  <header class="list-header">
+{% include "partials/type_shapes.html" %}
+<header class="page-hero type-ground">
+  {% include "partials/page_hero_decor.html" with word=region.name shape="ground" %}
+  <div class="page-hero-inner">
     <p class="list-breadcrumb"><a href="{% url 'region' %}">&larr; All regions</a></p>
     <h1 class="list-title">{{ region.name }}</h1>
     <p class="list-subtitle">
       Generation {{ region.roman }} &middot; National Dex {{ region.dex_range }} &middot; {{ pokemon|length }} Pokémon<br>
       Games: {{ region.games|join:", " }}
     </p>
-  </header>
+  </div>
+</header>
+<section class="list-page">
 
   {% if pokemon %}
     <div class="mon-grid">

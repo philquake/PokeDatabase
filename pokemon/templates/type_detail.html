@@ -10,16 +10,18 @@
 
 {% block content %}
 {% include "partials/type_shapes.html" %}
-<section class="list-page">
-  <header class="list-header type-{{ type_slug }}">
+<header class="page-hero type-{{ type_slug }}">
+  {% include "partials/page_hero_decor.html" with word=type_name shape=type_slug %}
+  <div class="page-hero-inner">
     <p class="list-breadcrumb"><a href="{% url 'types' %}">&larr; All types</a></p>
-    <svg class="header-shape" viewBox="0 0 100 100" aria-hidden="true"><use href="#type-shape-{{ type_slug }}"/></svg>
     <h1 class="list-title">{{ type_name }}</h1>
     <p class="list-subtitle">
       {{ pokemon|length }} base Pokémon &middot; {{ forms|length }} alternate form{{ forms|length|pluralize }} &middot;
       <a class="inline-link" href="{% url 'moves' %}?type={{ type_name }}">{{ move_count }} move{{ move_count|pluralize }}</a>
     </p>
-  </header>
+  </div>
+</header>
+<section class="list-page">
 
   <div class="matchup-grid">
     <div class="list-card matchup-card">

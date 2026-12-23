@@ -9,13 +9,17 @@
 {% block title %}Items{% endblock %}
 
 {% block content %}
-<section class="list-page">
-  <header class="list-header">
+{% include "partials/type_shapes.html" %}
+<header class="page-hero type-steel">
+  {% include "partials/page_hero_decor.html" with word="Items" shape="steel" %}
+  <div class="page-hero-inner">
     <h1 class="list-title">Items</h1>
     <p class="list-subtitle">
       {% if filtering %}{{ total }} of {{ stored_count }} items{% else %}{{ stored_count }} items{% endif %}
     </p>
-  </header>
+  </div>
+</header>
+<section class="list-page">
 
   {% if not stored_count %}
     <div class="list-empty">

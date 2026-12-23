@@ -9,14 +9,18 @@
 {% block title %}Alternate forms{% endblock %}
 
 {% block content %}
-<section class="list-page">
-  <header class="list-header">
+{% include "partials/type_shapes.html" %}
+<header class="page-hero type-ghost">
+  {% include "partials/page_hero_decor.html" with word="Forms" shape="ghost" %}
+  <div class="page-hero-inner">
     <p class="list-breadcrumb"><a href="{% url 'pokedex' %}">&larr; Pokédex</a></p>
     <h1 class="list-title">Alternate forms</h1>
     <p class="list-subtitle">
       {% if filtering %}{{ total }} of {{ stored_count }} forms{% else %}{{ stored_count }} forms{% endif %}
     </p>
-  </header>
+  </div>
+</header>
+<section class="list-page">
 
   {% if not stored_count %}
     <div class="list-empty">

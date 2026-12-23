@@ -8,12 +8,16 @@
 {% block title %}{{ name }}{% endblock %}
 
 {% block content %}
-<section class="list-page">
-  <header class="list-header">
+{% include "partials/type_shapes.html" %}
+<header class="page-hero type-steel">
+  {% include "partials/page_hero_decor.html" with word="Item" shape="steel" %}
+  <div class="page-hero-inner">
     <p class="list-breadcrumb"><a href="{% url 'items' %}">&larr; All items</a></p>
     <h1 class="list-title">{% if item.sprite %}<img src="{{ item.sprite }}" alt="" width="40" height="40"> {% endif %}{{ name }}</h1>
     {% if item.effect %}<p class="list-subtitle">{{ item.effect }}</p>{% endif %}
-  </header>
+  </div>
+</header>
+<section class="list-page">
 
   {% if item %}
     <dl class="detail-facts list-card">

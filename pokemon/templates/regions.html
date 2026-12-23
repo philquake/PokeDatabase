@@ -8,10 +8,14 @@
 {% block title %}Regions{% endblock %}
 
 {% block content %}
-<section class="list-page">
-  <header class="list-header">
+{% include "partials/type_shapes.html" %}
+<header class="page-hero type-ground">
+  {% include "partials/page_hero_decor.html" with word="Regions" shape="ground" %}
+  <div class="page-hero-inner">
     <h1 class="list-title">Regions</h1>
-  </header>
+  </div>
+</header>
+<section class="list-page">
 
   <div class="tile-grid">
     {% for region in region_tiles %}

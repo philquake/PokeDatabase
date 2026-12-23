@@ -10,8 +10,10 @@
 
 {% block content %}
 {% include "partials/move_sprite.html" %}
-<section class="list-page">
-  <header class="list-header{% if move %} type-{{ move.type|lower }}{% endif %}">
+{% include "partials/type_shapes.html" %}
+<header class="page-hero type-{{ move.type|default:"electric"|lower }}">
+  {% include "partials/page_hero_decor.html" with word="Move" shape=move.type|default:"electric"|lower %}
+  <div class="page-hero-inner">
     <p class="list-breadcrumb"><a href="{% url 'moves' %}">&larr; All moves</a></p>
     <h1 class="list-title">{{ name }}</h1>
     {% if move.generation %}<p class="list-subtitle"><strong>Generation {{ move.generation }}</strong></p>{% endif %}
@@ -20,7 +22,9 @@
     {% else %}
       <p class="list-subtitle">No stats stored yet. Run <code>python manage.py sync_moves --only-known</code>.</p>
     {% endif %}
-  </header>
+  </div>
+</header>
+<section class="list-page">
 
   {% if move %}
     <dl class="detail-facts list-card">

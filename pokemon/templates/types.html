@@ -10,10 +10,13 @@
 
 {% block content %}
 {% include "partials/type_shapes.html" %}
-<section class="list-page">
-  <header class="list-header">
+<header class="page-hero type-dragon">
+  {% include "partials/page_hero_decor.html" with word="Types" shape="dragon" %}
+  <div class="page-hero-inner">
     <h1 class="list-title">Types</h1>
-  </header>
+  </div>
+</header>
+<section class="list-page">
 
   <div class="tile-grid">
     {% for tile in type_tiles %}

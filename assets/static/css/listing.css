@@ -2,15 +2,13 @@
 
 .list-page { max-width: 1100px; margin: 0 auto; padding: 32px 20px 56px; }
 
-/* The coloured band at the top of every page: yellow, or the type's colour on type and move pages. */
+/* The plain yellow band on the 404 and admin sync pages. */
 .list-header { margin-bottom: 20px; padding: 20px 24px; border-radius: 24px; background: var(--color-yellow); color: var(--color-ink); }
-.list-header[class*="type-"] { display: flow-root; background: color-mix(in srgb, var(--type-color) 58%, white); color: var(--color-ink); }
 .list-title { font-family: var(--font-display); font-size: clamp(2rem, 5vw, 3rem); margin: 0; line-height: 1.15; overflow-wrap: anywhere; }
 .list-subtitle { margin: 4px 0 0; color: var(--color-text-muted); max-width: 62ch; }
 .list-header .list-subtitle,
 .list-header a { color: inherit; }
 .list-header a { text-decoration: underline; text-underline-offset: 3px; }
-.header-shape { float: right; width: 72px; height: 72px; margin-left: 12px; color: var(--type-color); }
 .list-breadcrumb { margin: 0 0 8px; font-size: var(--text-sm); font-weight: 600; }
 
 .list-section-title { font-family: var(--font-display); font-size: var(--text-xl); margin: 32px 0 12px; }
@@ -429,7 +427,7 @@
 .list-card.detail-facts { padding-block: 16px; }
 .item-name a { color: inherit; text-decoration: underline; text-decoration-color: rgba(20, 23, 43, 0.35); text-underline-offset: 3px; }
 
-/* Full-width header for the Pokédex, Moves, Abilities and Competitive pages: the home slider's colour field, giant word and shapes. */
+/* Full-width header for the list and detail pages: the home slider's colour field, giant word and shapes. */
 .page-hero[class*="type-"] { position: relative; overflow: hidden; background: color-mix(in srgb, var(--type-color) 58%, white); color: var(--color-ink); }
 .page-hero-inner { position: relative; z-index: 1; display: flex; flex-direction: column; justify-content: flex-end; max-width: 1100px; min-height: 240px; margin: 0 auto; padding: 32px 20px 28px; }
 .page-hero-wide .page-hero-inner { max-width: 1200px; }
@@ -437,6 +435,8 @@
 .page-hero .list-subtitle { color: inherit; font-size: var(--text-lg); font-weight: 600; }
 .page-hero a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .page-hero a:focus-visible { outline: 3px solid var(--color-ink); outline-offset: 3px; }
+.page-hero code { color: inherit; }
+.page-hero .list-title img { display: inline-block; vertical-align: middle; }
 .page-hero-word { position: absolute; right: -0.04em; top: 50%; transform: translateY(-50%); margin: 0; white-space: nowrap; font: 700 min(calc(120vw / var(--letters)), 230px) / 1 var(--font-display); letter-spacing: -0.03em; color: rgba(255, 255, 255, 0.55); }
 .page-hero-shape { position: absolute; width: 56px; height: auto; aspect-ratio: 1; color: var(--type-color); }
 .page-hero-shape:nth-of-type(1) { left: 38%; top: 14%; transform: rotate(-14deg); }
@@ -446,6 +446,7 @@
 .page-hero-shape:nth-of-type(5) { left: 66%; top: -18%; width: 170px; filter: blur(9px); opacity: 0.5; }
 @media (max-width: 767px) {
   .page-hero-inner { min-height: 180px; padding: 24px 16px 20px; }
-  .page-hero-word { top: 16px; transform: none; font-size: calc(130vw / var(--letters)); }
+  .page-hero code { color: inherit; }
+.page-hero-word { top: 16px; transform: none; font-size: calc(130vw / var(--letters)); }
   .page-hero-shape:nth-of-type(1), .page-hero-shape:nth-of-type(3) { display: none; }
 }
