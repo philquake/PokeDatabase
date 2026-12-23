@@ -1,11 +1,14 @@
 {% extends 'base.html' %}
 
+{% load static %}
+
 {% block title %}Sync Pokémon{% endblock %}
 
+{% block extra_css %}<link href="{% static 'css/listing.css' %}" rel="stylesheet">{% endblock %}
+
 {% block content %}
-  <div class="admin-sync">
-    <h1>Sync Pokémon Data</h1>
-    <p>Pull the next batch of new Pokémon from the Pokelance API into the catalog.</p>
+  <div class="admin-sync list-page">
+    <header class="list-header"><h1 class="list-title">Sync Pokémon Data</h1></header>
 
     <form method="post">
       {% csrf_token %}

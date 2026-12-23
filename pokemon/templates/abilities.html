@@ -8,15 +8,17 @@
 {% block title %}Abilities{% endblock %}
 
 {% block content %}
-<section class="list-page">
-  <header class="list-header">
-    <p class="list-eyebrow">Battle reference</p>
+{% include "partials/type_shapes.html" %}
+<header class="page-hero type-psychic">
+  {% include "partials/page_hero_decor.html" with word="Abilities" shape="psychic" %}
+  <div class="page-hero-inner">
     <h1 class="list-title">Abilities</h1>
     <p class="list-subtitle">
-      {% if filtering %}{{ total }} of {{ stored_count }} abilities{% else %}{{ stored_count }} abilities{% endif %}
-      &middot; each Pokémon has one or two regular abilities and sometimes a hidden one.
+    {% if filtering %}{{ total }} of {{ stored_count }} abilities{% else %}{{ stored_count }} abilities{% endif %}
     </p>
-  </header>
+  </div>
+</header>
+<section class="list-page">
 
   {% if not stored_count %}
     <div class="list-empty">

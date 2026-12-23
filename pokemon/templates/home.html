@@ -3,112 +3,63 @@
 
 {% block title %}Home{% endblock %}
 
+{% block extra_css %}<link href="{% static 'css/home_hero.css' %}" rel="stylesheet" />{% endblock %}
+
 {% block content %}
-<section class="hero">
-  <div class="hero-inner">
-
-    <div class="hero-content">
-      <div class="badge">
-        <span class="badge-icon">{% include "partials/icon.html" with name="zap" %}</span>
-        Over {{ pokemon_count }} Pokémon catalogued
+{% include "partials/type_shapes.html" %}
+<section class="flood" aria-label="Featured in the Pokédex">
+  {% for pokemon in hero_slides %}
+    <div class="flood-slide{% if forloop.first %} is-active{% endif %} type-{{ pokemon.types.0|lower }}" data-name="{{ pokemon.name }}">
+      <div class="flood-layer flood-word" data-shift="0.4" aria-hidden="true"><span style="--letters: {{ pokemon.name|length }}">{{ pokemon.name }}</span></div>
+      <div class="flood-layer" data-shift="0.55" aria-hidden="true">
+        {% for piece in "1234567" %}<svg class="flood-piece" viewBox="0 0 100 100"><use href="#type-shape-{{ pokemon.types.0|lower }}"/></svg>{% endfor %}
       </div>
-
-      <h1 class="hero-title">
-        Explore the<br>
-        <span class="hero-title-accent">Complete</span><br>
-        Pokémon Database
-      </h1>
-
-      <p class="hero-subtitle">
-        Search Pokémon, discover abilities, compare stats, and analyze
-        competitive data — all in one professional platform.
-      </p>
-
-      <form class="search-form" method="GET" action="{% url 'search' %}">
-        <span class="search-icon">{% include "partials/icon.html" with name="search" %}</span>
-        <input
-          type="text"
-          name="search"
-          class="search-input"
-          placeholder="Search Pokémon by name…"
-          aria-label="Search Pokémon by name"
-        >
-        <button type="submit" class="submit btn btn-primary">Search</button>
-      </form>
-
-      <div class="hero-class">
-        {% if explore_pokemon %}
-          <a href="{% url 'pokemon_detail' explore_pokemon %}" class="btn btn-primary btn-lg">Explore Pokémon <span class="arrow">→</span></a>
-        {% endif %}
-        <a href="{% url 'competitive' %}" class="btn btn-outline btn-lg">View Rankings</a>
+      <div class="flood-layer" data-shift="0.15">
+        <img src="{{ pokemon.image }}" alt="{{ pokemon.name }}" class="pokemon-image" width="475" height="475" draggable="false" {% if forloop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %}>
       </div>
-
-      <dl class="stats-row">
-        <div class="stat">
-          <dt class="stat-value">{{ pokemon_count }}</dt>
-          <dd class="stat-label">Pokémon</dd>
-        </div>
-        <div class="stat">
-          <dt class="stat-value">{{ move_count }}</dt>
-          <dd class="stat-label">Moves</dd>
-        </div>
-        <div class="stat">
-          <dt class="stat-value">{{ ability_count }}</dt>
-          <dd class="stat-label">Abilities</dd>
-        </div>
-      </dl>
+      <div class="flood-info">
+        <p class="pokemon-tag-id">#{{ pokemon.pokedex_number|stringformat:"03d" }} {{ pokemon.name }}</p>
+        <p class="pokemon-tag-type">{% for t in pokemon.types %}<span>{{ t }}</span>{% endfor %}</p>
+        <p class="pokemon-tag-stats">{% for stat_name, stat_value in pokemon.top_stats %}{% if not forloop.first %}, {% endif %}{{ stat_name }} {{ stat_value }}{% endfor %}</p>
+        <a class="flood-open" href="{% url 'pokemon_detail' pokemon.name %}">Open {{ pokemon.name }}</a>
+      </div>
     </div>
+  {% endfor %}
 
-    <div class="hero-visual">
-      {% if hero %}
-        <div class="pokemon-tag pokemon-tag-type">
-          <span class="type-dot type-{{ hero.types.0|lower }}" aria-hidden="true"></span>
-          {{ hero.types|join:" / " }}
-        </div>
-        <div class="pokemon-tag pokemon-tag-id">{{ hero.name}} #{{ hero.pokedex_number|stringformat:"03d" }}</div>
- 
-        <a href="{% url 'pokemon_detail' hero.name %}" class="pokemon-image-wrap" aria-label="View {{ hero.name }}">
-          <img
-            src="{{ hero.image }}"
-            alt="{{ hero.name }} official artwork"
-            class="pokemon-image"
-            width="800"
-            height="800"
-            loading="eager"
-          >
-        </a>
- 
-        <div class="pokemon-tag pokemon-tag-stats">
-          {% for stat_name, stat_value in hero.top_stats %}{% if not forloop.first %} · {% endif %}{{ stat_name }} {{ stat_value }}{% endfor %}
-        </div>
-      {% else %}
-
-        <div class="pokemon-image-wrap"></div>
-      {% endif %}
-    </div>
- 
+  <div class="flood-pitch">
+    <h1>{% if pokemon_count %}{{ pokemon_count|floatformat:"0g" }} Pokémon. {% endif %}Find yours.</h1>
+    <form class="flood-search" method="GET" action="{% url 'search' %}">
+      <input type="text" name="search" class="search-input" placeholder="Search by name" aria-label="Search Pokémon by name">
+      <button type="submit" class="submit">Search</button>
+    </form>
+    <p class="flood-counts">Plus {{ move_count|floatformat:"0g" }} moves and {{ ability_count|floatformat:"0g" }} abilities.</p>
   </div>
+
+  {% if hero_slides|length > 1 %}
+  <div class="flood-controls" hidden>
+    <button type="button" class="flood-arrow flood-prev" aria-label="Previous Pokémon"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M19 11H3M9 5l-6 6 6 6"/></svg></button>
+    {% for pokemon in hero_slides %}<button type="button" class="flood-dot" aria-label="Show {{ pokemon.name }}" aria-current="{{ forloop.first|yesno:'true,false' }}"></button>{% endfor %}
+    <button type="button" class="flood-arrow flood-next" aria-label="Next Pokémon"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M3 11h16M13 5l6 6-6 6"/></svg></button>
+  </div>
+  <p class="visually-hidden flood-status" role="status"></p>
+  {% endif %}
 </section>
-<div class="home-divider"></div>
 
 <section class="featured">
   <div class="featured-inner">
 
     <div class="featured-header">
       <div>
-        <p class="eyebrow"><span class="eyebrow-icon">{% include "partials/icon.html" with name="sparkle" %}</span> Discover</p>
         <h2 class="featured-title">Featured Pokémon</h2>
-        <p class="featured-subtitle">Discover popular Pokémon and their essential statistics.</p>
       </div>
       <a href="{% url 'pokedex' %}" class="view-all btn btn-dark">View All <span class="arrow">→</span></a>
     </div>
 
     <div class="featured-grid">
       {% for pokemon in featured_pokemon %}
-        <article class="poke-card">
+        <article class="poke-card type-{{ pokemon.types.0|lower }}">
           <a href="{% url 'pokemon_detail' pokemon.name %}">
             <div class="poke-card-art">
-              <div class="poke-card-glow"></div>
               <img src="{{ pokemon.image }}" alt="{{ pokemon.name }}" class="poke-card-img" loading="lazy">
               <div class="poke-card-types">
                 {% for t in pokemon.types %}
@@ -134,9 +85,7 @@
 
     <div class="browse-header">
       <div>
-        <p class="eyebrow"><span class="eyebrow-icon">{% include "partials/icon.html" with name="sparkle" %}</span> Browse</p>
         <h2 class="featured-title">Explore Pokémon</h2>
-        <p class="featured-subtitle">Dive into every corner of the Pokémon universe</p>
       </div>
     </div>
     
@@ -148,9 +97,6 @@
             <div class="browse-card-name">
               Pokemon Types
             </div>
-            <div class="browse-text">
-              Explore Pokémon types
-            </div>
           </a>
         </article>
 
@@ -159,9 +105,6 @@
             <div class="browse-card-type-icon">{% include "partials/icon.html" with name="map" %}</div>
             <div class="browse-card-name">
               Region
-            </div>
-            <div class="browse-text">
-              Discover Pokémon from every generation
             </div>
           </a>
         </article>
@@ -172,9 +115,6 @@
             <div class="browse-card-name">
               Abilities
             </div>
-            <div class="browse-text">
-              Learn about unique Pokémon abilities
-            </div>
           </a>
         </article>
 
@@ -183,9 +123,6 @@
             <div class="browse-card-type-icon">{% include "partials/icon.html" with name="trophy" %}</div>
             <div class="browse-card-name">
               Competitive
-            </div>
-            <div class="browse-text">
-              Analyze the strongest Pokémon
             </div>
           </a>
         </article>
@@ -196,9 +133,6 @@
             <div class="browse-card-name">
               Builder
             </div>
-            <div class="browse-text">
-              Build a team and check type coverage
-            </div>
           </a>
         </article>
 
@@ -208,9 +142,6 @@
             <div class="browse-card-name">
               Moves
             </div>
-            <div class="browse-text">
-              Explore moves and battle strategies
-            </div>
           </a>
         </article>
         
@@ -219,9 +150,6 @@
             <div class="browse-card-type-icon">{% include "partials/icon.html" with name="package" %}</div>
             <div class="browse-card-name">
               Items
-            </div>
-            <div class="browse-text">
-              Discover useful Pokémon items
             </div>
           </a>
         </article>
@@ -244,11 +172,6 @@
 					</tr>
 					<tr>
 						<td>
-							<span class="EOP-soon">Resources</span>
-						</td>
-					</tr>
-					<tr>
-						<td>
 							<a href="https://github.com/philquake">
 								GitHub
 							</a>
@@ -257,27 +180,7 @@
 				</table>
 			</div>
 
-			<div class="Community">
-				<span class="EOP-title">Community</span>
-				<table class="EOP-table">
-					<tr>
-						<td>
-							<span class="EOP-soon">Discord</span>
-						</td>
-					</tr>
-					<tr>
-						<td>
-								<span class="EOP-soon">Twitter</span>
-							</td>
-					</tr>
-					<tr>
-						<td>
-							<span class="EOP-soon">Reddit</span>
-						</td>
-					</tr>
-				</table>
-		</div> 
-
+		</div>
 	</div>
 </section>
 

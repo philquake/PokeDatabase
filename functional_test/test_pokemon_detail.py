@@ -116,37 +116,13 @@ class PokemonDetailFunctionalTest(StaticLiveServerTestCase):
         self.browser.get(self.live_server_url + reverse("pokemon_detail", kwargs={"name": "Voltorb"}))
         self.assertIn("Genderless", self.browser.page_source) # -> null
         
-    def test_section_tab_switch(self):
+    def test_jump_link_scrolls_to_its_section(self):
         self.browser.get(self.live_server_url + reverse("pokemon_detail", kwargs={"name": "Gengar"}))
+        self.browser.find_element(By.ID, "tab-facts").click()
 
-        tab = WebDriverWait(self.browser, 5).until(
-            EC.element_to_be_clickable((By.ID, "tab-breeding"))
-            )
-        tab.click()
-
-        import time
-        time.sleep(0.3) #due to bootstap fade immdiately applys active and then adds show shortly after
-        
-        WebDriverWait(self.browser, 5).until(
-            lambda d: d.find_element(By.ID, "tab-breeding").get_attribute("aria-selected") == "true"
-        )
-
-        tab = self.browser.find_element(By.ID, "tab-breeding")
-        overview_tab = self.browser.find_element(By.ID, "tab-overview")
-        breeding_panel = self.browser.find_element(By.ID, "panel-breeding")
-        overview_panel = self.browser.find_element(By.ID, "panel-overview")
-
-        # Tab button state
-        self.assertEqual(tab.get_attribute("aria-selected"), "true")
-        self.assertIn("active", tab.get_attribute("class"))
-        self.assertEqual(overview_tab.get_attribute("aria-selected"), "false")
-        self.assertNotIn("active", overview_tab.get_attribute("class"))
-
-        # Panel visibility (Bootstrap toggles "show active" together)
-        self.assertIn("active", breeding_panel.get_attribute("class"))
-        self.assertIn("show", breeding_panel.get_attribute("class"))
-        self.assertTrue(breeding_panel.is_displayed())
-        self.assertNotIn("active", overview_panel.get_attribute("class"))
+        # The section ends up just under the sticky navbar and jump links.
+        WebDriverWait(self.browser, 5).until(lambda d: 0 <= d.execute_script(
+            "return document.getElementById('panel-facts').getBoundingClientRect().top") < 300)
     
     def test_pokemon_moves(self):
         self.browser.get(self.live_server_url + reverse("pokemon_detail", kwargs={"name": "Gengar"}))

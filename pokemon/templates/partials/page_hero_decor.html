@@ -1,0 +1,3 @@
+{# Giant faded word and floating type shapes behind a .page-hero title. Needs: word, shape (lowercase type). #}
+<p class="page-hero-word" aria-hidden="true" style="--letters: {{ word|length }}">{{ word }}</p>
+{% for piece in "12345" %}<svg class="page-hero-shape" width="56" height="56" viewBox="0 0 100 100" aria-hidden="true"><use href="#type-shape-{{ shape }}"/></svg>{% endfor %}

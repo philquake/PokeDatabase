@@ -9,12 +9,11 @@
 
 {% block content %}
 <section class="list-page">
-  <p class="list-breadcrumb"><a href="{% url 'region' %}">&larr; All regions</a></p>
   <header class="list-header">
-    <p class="list-eyebrow">Generation {{ region.roman }}</p>
+    <p class="list-breadcrumb"><a href="{% url 'region' %}">&larr; All regions</a></p>
     <h1 class="list-title">{{ region.name }}</h1>
     <p class="list-subtitle">
-      National Dex {{ region.dex_range }} &middot; {{ pokemon|length }} stored<br>
+      Generation {{ region.roman }} &middot; National Dex {{ region.dex_range }} &middot; {{ pokemon|length }} Pokémon<br>
       Games: {{ region.games|join:", " }}
     </p>
   </header>

@@ -10,9 +10,7 @@
 {% block content %}
 <section class="list-page">
   <header class="list-header">
-    <p class="list-eyebrow">Explore</p>
     <h1 class="list-title">Regions</h1>
-    <p class="list-subtitle">One region for each generation of the main series. Open a region to see the Pokémon it introduced and the games they debuted in.</p>
   </header>
 
   <div class="tile-grid">
@@ -21,7 +19,8 @@
         <span class="tile-meta">Generation {{ region.roman }}</span>
         <span class="tile-title">{{ region.name }}</span>
         <span class="tile-meta">{{ region.dex_range }}</span>
-        <span class="tile-meta">{{ region.pokemon_count }} Pokémon stored</span>
+        <span class="tile-meta">{{ region.pokemon_count }} Pokémon</span>
+        <span class="tile-art">{% for image in region.images %}<img src="{{ image }}" alt="" loading="lazy" width="72" height="72">{% endfor %}</span>
       </a>
     {% endfor %}
   </div>

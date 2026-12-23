@@ -7,20 +7,16 @@
    =========================================================== */
 
 document.addEventListener('DOMContentLoaded', () => {
-  hexChart(); 
   initLazyMovePanels();
   initCompetitiveDropdown();
   initCompetitiveNavigation();
   initPokemonPickers();
   initNavSearch();
+  initFloodHero();
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduceMotion) return;
 
-  initHeroEntrance();
-  initStatCountUp();
-  initFloatingArt();
-  initVisualParallax();
   initCardEntrance();
   
 });
@@ -312,106 +308,112 @@ function initPokemonPickers() {
 }
 
 /* -----------------------------------------------------------
-   1. Hero entrance — staggered fade/slide-up on page load.
+   Home hero: one full-width slide per Pokémon, flooded with its type colour. The next slide is uncovered
+   by wiping the current one away while its layers drift at different speeds (data-shift). Reduced motion
+   swaps instantly. Without JS the first slide shows and the controls stay hidden.
 ----------------------------------------------------------- */
-function initHeroEntrance() {
-  const items = document.querySelectorAll('.hero-content > *');
-  if (!items.length) return;
+function initFloodHero() {
+  const hero = document.querySelector('.flood');
+  const slides = hero ? [...hero.querySelectorAll('.flood-slide')] : [];
+  if (!slides.length) return;
 
-  items.forEach((el, i) => {
-    el.style.opacity = '0';
-    el.style.transform = 'translateY(16px)';
-    el.style.transition = `opacity 600ms ease ${i * 90}ms, transform 600ms ease ${i * 90}ms`;
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        el.style.opacity = '1';
-        el.style.transform = 'translateY(0)';
-      });
+  // Size each giant name to fill the width (the CSS fallback only estimates it from the letter count).
+  const fitWords = () => {
+    slides.forEach((slide) => {
+      const word = slide.querySelector('.flood-word span');
+      word.style.fontSize = '100px';
+      word.style.fontSize = `${Math.min((hero.clientWidth * 93) / word.offsetWidth, hero.clientHeight * 0.58)}px`;
     });
-  });
-}
+  };
+  fitWords();
+  document.fonts.ready.then(fitWords);
+  window.addEventListener('resize', fitWords);
 
-/* -----------------------------------------------------------
-   2. Stat count-up — 1,025 / 898 / 305 animate from 0 when
-      they scroll into view.
------------------------------------------------------------ */
-function initStatCountUp() {
-  const stats = document.querySelectorAll('.stat-value');
-  if (!stats.length) return;
+  const controls = hero.querySelector('.flood-controls');
+  if (!controls) return;
+  controls.hidden = false;
 
-  const animate = (el) => {
-    const target = parseInt(el.textContent.replace(/,/g, ''), 10);
-    if (Number.isNaN(target)) return;
+  const dots = [...controls.querySelectorAll('.flood-dot')];
+  const status = hero.querySelector('.flood-status');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const layers = (slide) => [...slide.querySelectorAll('.flood-layer')];
+  const DURATION = 970;
+  // Share of the old slide covered over time: a slow start, a rush through the middle, a soft landing.
+  const TIMES = [0, 0.134, 0.278, 0.412, 0.546, 0.583, 0.62, 0.69, 0.79, 0.93, 1];
+  const COVER = [0, 0.012, 0.047, 0.105, 0.246, 0.55, 0.825, 0.9, 0.94, 0.975, 1];
+  let current = 0;
+  let busy = false;
 
-    const duration = 1200;
+  const coverAt = (t) => {
+    let i = 1;
+    while (i < TIMES.length - 1 && TIMES[i] < t) i += 1;
+    const k = (t - TIMES[i - 1]) / (TIMES[i] - TIMES[i - 1]);
+    return COVER[i - 1] + (COVER[i] - COVER[i - 1]) * k * k * (3 - 2 * k);
+  };
+
+  const show = (index, direction) => {
+    const next = (index + slides.length) % slides.length;
+    if (busy || next === current) return;
+    const from = slides[current];
+    const to = slides[next];
+    const moveFocus = from.contains(document.activeElement);
+
+    current = next;
+    from.classList.remove('is-active');
+    to.classList.add('is-active');
+    dots.forEach((dot, i) => dot.setAttribute('aria-current', String(i === next)));
+    status.textContent = `Showing ${to.dataset.name}`;
+    if (moveFocus) to.querySelector('.flood-open').focus({ preventScroll: true });
+    if (reduceMotion.matches) return;
+
+    busy = true;
+    hero.classList.add('is-busy');
+    from.classList.add('is-leaving');
     const start = performance.now();
-
     const step = (now) => {
-      const progress = Math.min((now - start) / duration, 1);
-      const eased = 1 - Math.pow(1 - progress, 3);
-      el.textContent = Math.floor(eased * target).toLocaleString();
-      if (progress < 1) requestAnimationFrame(step);
-      else el.textContent = target.toLocaleString();
-    };
+      const t = Math.min(Math.max((now - start) / DURATION, 0), 1);
+      const covered = coverAt(t) * 100;
+      const settle = Math.min(Math.max((t - 0.5) / 0.42, 0), 1);
+      const remaining = (1 - settle) ** 2;
 
+      from.style.clipPath = direction > 0 ? `inset(0 ${covered}% 0 0)` : `inset(0 0 0 ${covered}%)`;
+      layers(from).forEach((layer) => { layer.style.transform = `translateX(${-direction * covered * 0.14}%)`; });
+      layers(to).forEach((layer) => {
+        layer.style.transform = `translateX(${direction * remaining * layer.dataset.shift * 100}%)`;
+      });
+
+      if (t < 1) {
+        requestAnimationFrame(step);
+        return;
+      }
+      from.classList.remove('is-leaving');
+      from.style.clipPath = '';
+      [...layers(from), ...layers(to)].forEach((layer) => { layer.style.transform = ''; });
+      hero.classList.remove('is-busy');
+      busy = false;
+    };
     requestAnimationFrame(step);
   };
 
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) {
-        animate(entry.target);
-        observer.unobserve(entry.target);
-      }
-    });
-  }, { threshold: 0.6 });
+  controls.querySelector('.flood-prev').addEventListener('click', () => show(current - 1, -1));
+  controls.querySelector('.flood-next').addEventListener('click', () => show(current + 1, 1));
+  dots.forEach((dot, i) => dot.addEventListener('click', () => show(i, i > current ? 1 : -1)));
 
-  stats.forEach((el) => observer.observe(el));
-}
-
-/* -----------------------------------------------------------
-   3. Floating art — gentle bob on the featured Pokémon slot.
------------------------------------------------------------ */
-function initFloatingArt() {
-  const art = document.querySelector('.pokemon-image-wrap');
-  if (!art) return;
-
-  art.style.animation = 'float 4.5s ease-in-out infinite';
-
-  const styleSheet = document.createElement('style');
-  styleSheet.textContent = `
-    @keyframes float {
-      0%, 100% { transform: translateY(0px); }
-      50%      { transform: translateY(-14px); }
-    }
-  `;
-  document.head.appendChild(styleSheet);
-}
-
-/* -----------------------------------------------------------
-   4. Visual parallax — stat tags drift with cursor movement.
------------------------------------------------------------ */
-function initVisualParallax() {
-  const visual = document.querySelector('.hero-visual');
-  const tags = document.querySelectorAll('.pokemon-tag');
-  if (!visual || !tags.length) return;
-
-  visual.addEventListener('mousemove', (e) => {
-    const rect = visual.getBoundingClientRect();
-    const x = (e.clientX - rect.left) / rect.width - 0.5;
-    const y = (e.clientY - rect.top) / rect.height - 0.5;
-
-    tags.forEach((tag, i) => {
-      const depth = (i + 1) * 6;
-      tag.style.transform = `translate(${x * depth}px, ${y * depth}px)`;
-      tag.style.transition = 'transform 200ms ease-out';
-    });
+  hero.addEventListener('keydown', (event) => {
+    if (event.target.matches('input')) return;
+    if (event.key === 'ArrowRight') show(current + 1, 1);
+    if (event.key === 'ArrowLeft') show(current - 1, -1);
   });
 
-  visual.addEventListener('mouseleave', () => {
-    tags.forEach((tag) => {
-      tag.style.transform = 'translate(0, 0)';
-    });
+  let swipeStart = null;
+  hero.addEventListener('pointerdown', (event) => {
+    swipeStart = event.pointerType === 'touch' && !event.target.matches('input') ? event.clientX : null;
+  });
+  hero.addEventListener('pointerup', (event) => {
+    if (swipeStart === null) return;
+    const distance = event.clientX - swipeStart;
+    swipeStart = null;
+    if (Math.abs(distance) > 50) show(current + (distance < 0 ? 1 : -1), distance < 0 ? 1 : -1);
   });
 }
 
@@ -443,139 +445,6 @@ function initCardEntrance() {
 
   cards.forEach((card) => observer.observe(card));
 }
-
-/* -----------------------------------------------------------
-   6. Stat Graph - Renders a 6-axis hexagonal stat chart (HP/Atk/Def/SpA/SpD/Spe) as inline SVG
------------------------------------------------------------ */
-
-function hexChart() {
-  "use strict";
-
-  // ---- tunables ----
-  const RINGS = 4;
-  const STAT_MAX = 255;   // shared ceiling so chart size is comparable across pokemon
-  const SIZE = 260;
-  const CENTER = SIZE / 2;
-  const RADIUS = SIZE * 0.36;
-  const STAT_LABELS = ["HP", "Atk", "Def", "SpA", "SpD", "Spe"];
-
-  const TYPE_COLORS = {
-    fire: "#ee8130", water: "#6390f0", grass: "#7ac74c",
-    electric: "#f7d02c", normal: "#a8a77a", psychic: "#f95587",
-    ice: "#96d9d6", fighting: "#c22e28", poison: "#a33ea1",
-    ground: "#e2bf65", flying: "#a98ff3", bug: "#a6b91a",
-    rock: "#b6a136", ghost: "#735797", dragon: "#6f35fc",
-    dark: "#705746", steel: "#b7b7ce", fairy: "#d685ad",
-  };
-
-  function pointFor(index, valueFraction) {
-    const angle = (Math.PI / 3) * index - Math.PI / 2; // 60° steps, start at top
-    const r = RADIUS * valueFraction;
-    return [CENTER + r * Math.cos(angle), CENTER + r * Math.sin(angle)];
-  }
-
-  function polyStr(fractions) {
-    return fractions
-      .map((f, i) => pointFor(i, f))
-      .map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`)
-      .join(" ");
-  }
-
-  /**
-   * Build the chart's inner SVG markup.
-   * @param {{hp:number, atk:number, def:number, spa:number, spd:number, spe:number}} stats
-   * @param {string} color - hex or CSS color for the data polygon
-   * @returns {string} SVG markup (no outer <svg> wrapper — caller supplies that)
-   */
-  function buildHexChart(stats, color) {
-    const values = [stats.hp, stats.atk, stats.def, stats.spa, stats.spd, stats.spe];
-
-    let grid = "";
-    for (let r = 1; r <= RINGS; r++) {
-      const frac = r / RINGS;
-      grid += `<polygon points="${polyStr(Array(6).fill(frac))}"
-        fill="none" stroke="var(--hex-grid)" stroke-width="1"
-        opacity="${r === RINGS ? 0.9 : 0.45}"/>`;
-    }
-
-    let axes = "";
-    for (let i = 0; i < 6; i++) {
-      const [x, y] = pointFor(i, 1);
-      axes += `<line x1="${CENTER}" y1="${CENTER}" x2="${x}" y2="${y}"
-        stroke="var(--hex-grid)" stroke-width="1" opacity="0.45"/>`;
-    }
-
-    const dataPoints = values.map((v, i) => pointFor(i, Math.min(v / STAT_MAX, 1)));
-    const dataPoly = `<polygon points="${dataPoints
-      .map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`)
-      .join(" ")}" fill="${color}" fill-opacity="0.28"
-      stroke="${color}" stroke-width="2.5" stroke-linejoin="round"/>`;
-
-    let dots = "";
-    let labels = "";
-    values.forEach((v, i) => {
-      const [x, y] = dataPoints[i];
-      dots += `<circle cx="${x}" cy="${y}" r="3.2" fill="${color}"/>`;
-
-      const [lx, ly] = pointFor(i, 1.24);
-      labels += `
-        <text x="${lx}" y="${ly - 4}" text-anchor="middle"
-          font-size="10.5" font-weight="700" fill="var(--hex-muted)"
-          letter-spacing="0.04em">${STAT_LABELS[i]}</text>
-        <text x="${lx}" y="${ly + 9}" text-anchor="middle"
-          font-size="11" font-weight="700" fill="var(--hex-text)">${v}</text>`;
-    });
-
-    return `${grid}${axes}${dataPoly}${dots}${labels}`;
-  }
-
-  /**
-   * Render a chart into a container element.
-   * @param {HTMLElement} container
-   * @param {object} stats
-   * @param {string} type - pokemon type, used to pick a color from TYPE_COLORS
-   */
-  function renderHexChart(container, stats, type) {
-    const color = TYPE_COLORS[(type || "").toLowerCase()] || "#a8a77a";
-    const total = Object.values(stats).reduce((a, b) => a + b, 0);
-
-    container.innerHTML = `
-      <svg class="hex-chart" viewBox="0 0 ${SIZE} ${SIZE}">
-        ${buildHexChart(stats, color)}
-      </svg>
-      <div class="hex-chart-total">Base stat total: <b>${total}</b></div>
-    `;
-  }
-
-  /**
-   * Auto-init: finds every element with [data-hex-chart] and renders it,
-   * reading stats from data-stats (JSON) and type from data-type.
-   * Markup example:
-   *   <div data-hex-chart data-type="fire"
-   *        data-stats='{"hp":78,"atk":84,"def":78,"spa":109,"spd":85,"spe":100}'></div>
-   */
-  function initAll(root) {
-  (root || document).querySelectorAll("[data-hex-chart]").forEach((el) => {
-    try {
-      const dataEl = document.getElementById(el.dataset.statsId);
-      const raw = JSON.parse(dataEl.textContent);
-      const stats = {
-        hp: raw.HP, atk: raw.Attack, def: raw.Defense,
-        spa: raw["Special Attack"], spd: raw["Special Defense"], spe: raw.Speed,
-      };
-      renderHexChart(el, stats, el.dataset.type);
-    } catch (err) {
-      console.error("hex-chart: invalid stats data on", el, err);
-    }
-  });
-  }
-
-  initAll();
-
-  // Expose for manual use (e.g. re-render after an AJAX search result swap)
-  window.HexChart = { renderHexChart, buildHexChart, initAll };
-}
-
 
 /* -----------------------------------------------------------
    Lazy move tables — the Moves tab only renders the visible game;

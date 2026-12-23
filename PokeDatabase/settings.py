@@ -140,6 +140,7 @@ STATICFILES_DIRS = [BASE_DIR / 'assets' / 'static']
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 FEATURED_POKEMON_COUNT = 8
+HERO_SLIDE_COUNT = 6
 
 
 # Production: static files served by WhiteNoise, HTTPS terminated by the host's proxy.

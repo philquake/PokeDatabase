@@ -39,35 +39,39 @@ TYPE_DEFENSE_ORDER = [
     ("Dragon", "DRA"), ("Dark", "DAR"), ("Steel", "STE"), ("Fairy", "FAI"),
 ]
 
-def home(request):
-    pokemon_count = Pokemon.objects.count()
+HERO_POOL = 40  # random Pokémon to pick hero slides from: enough to find different primary types
 
-    if pokemon_count:
-        random_pokemon = Pokemon.objects.order_by("?")
-        hero = pokemon_to_dict(random_pokemon.first())
-        hero["top_stats"] = sorted(
-            hero["base_stats"].items(), key=lambda stat: stat[1], reverse=True
+def _hero_slides(pokemon):
+    """Up to HERO_SLIDE_COUNT of the given Pokémon, one per primary type first so the hero changes colour."""
+    first_of_type, repeats, seen = [], [], set()
+    for p in pokemon:
+        primary = p.types[0] if p.types else None
+        (repeats if primary in seen else first_of_type).append(p)
+        seen.add(primary)
+
+    slides = [pokemon_to_dict(p) for p in (first_of_type + repeats)[:settings.HERO_SLIDE_COUNT]]
+    for slide in slides:
+        slide["top_stats"] = sorted(
+            slide["base_stats"].items(), key=lambda stat: stat[1], reverse=True
         )[:2]
-        featured_pokemon = [
-            pokemon_to_dict(p) for p in random_pokemon[:settings.FEATURED_POKEMON_COUNT]
-        ]
-        explore_pokemon = random_pokemon.values_list("name", flat=True).first()
-    else:
-        hero = None
-        featured_pokemon = []
-        explore_pokemon = ""
+    return slides
+
+
+def home(request):
+    random_pokemon = Pokemon.objects.order_by("?")
 
     context = {
-        "pokemon_count": pokemon_count,
+        "pokemon_count": Pokemon.objects.count(),
         "move_count": PokemonMove.objects.values("name").distinct().count(),
         "ability_count": len({
             ability["name"]
             for abilities in Pokemon.objects.values_list("abilities", flat=True)
             for ability in abilities
         }),
-        "hero": hero,
-        "featured_pokemon": featured_pokemon,
-        "explore_pokemon": explore_pokemon,
+        "hero_slides": _hero_slides(random_pokemon[:HERO_POOL]),
+        "featured_pokemon": [
+            pokemon_to_dict(p) for p in random_pokemon[:settings.FEATURED_POKEMON_COUNT]
+        ],
     }
     return render(request, "home.html", context)
 
@@ -191,6 +195,7 @@ def pokemon_detail(request, name):
         "evolution_columns": _evolution_columns(evolution_chain),
         "type_defense_order": TYPE_DEFENSE_ORDER,
         "type_defenses": type_defenses,
+        "defense_groups": _defense_groups(type_defenses),
         "display_name": display_name,
         "active_form": {"slug": active_form.slug, "label": active_form.label, "kind": active_form.kind}
                        if active_form else None,
@@ -207,6 +212,17 @@ def pokemon_detail(request, name):
         "growth_rate_label": pokemon["growth_rate"].replace("-", " ").title(),
         "exp_to_100": GROWTH_RATE_EXP_100.get(pokemon["growth_rate"]),
         })
+
+def _defense_groups(cells):
+    """The type-defense cells sorted into plain-English groups, strongest effect first."""
+    groups = [
+        ("Weak to", sorted((c for c in cells if c["multiplier"] > 1), key=lambda c: -c["multiplier"])),
+        ("Resists", sorted((c for c in cells if 0 < c["multiplier"] < 1), key=lambda c: c["multiplier"])),
+        ("Immune to", [c for c in cells if c["multiplier"] == 0]),
+        ("Normal damage", [c for c in cells if c["multiplier"] == 1]),
+    ]
+    return [{"title": t, "cells": c} for t, c in groups if c]
+
 
 def group_hm_tm_moves(moves):
     """
@@ -413,8 +429,17 @@ def _region_info(generation):
 def region(request):
     """The nine regions, each with how many of its Pokémon are stored."""
     counts = dict(Pokemon.objects.values_list("region").annotate(n=Count("id")))
+    # Each tile pictures the region's starters: every third number from its first (Unova opens with Victini).
+    starters = {
+        generation: [GENERATION_DEX_RANGES[generation][0] + (generation == 5) + step for step in (0, 3, 6)]
+        for generation in GENERATION_REGIONS
+    }
+    images = dict(Pokemon.objects.filter(
+        pokedex_number__in=[n for numbers in starters.values() for n in numbers]
+    ).values_list("pokedex_number", "image"))
     tiles = [
-        {**_region_info(generation), "pokemon_count": counts.get(name, 0)}
+        {**_region_info(generation), "pokemon_count": counts.get(name, 0),
+         "images": [images[n] for n in starters[generation] if n in images]}
         for generation, name in GENERATION_REGIONS.items()
     ]
     return render(request, "regions.html", {"region_tiles": tiles})
@@ -786,6 +811,12 @@ def comparison(request):
             ],
         })
 
+    # Mark the winner of each stat; a tie between everyone, or a single value, has none.
+    for column in zip(*(data["stats"] for data in comparison_data)):
+        values = [stat["value"] for stat in column if stat["value"] is not None]
+        for stat in column:
+            stat["best"] = len(set(values)) > 1 and stat["value"] == max(values)
+
     return render(request, "comparison.html", {
         "comparison_pokemon": comparison_data,
         "comparison_slots": slots,
@@ -1062,7 +1093,7 @@ def move_detail(request, slug):
 
     learners = [
         {**row, "methods": ", ".join(sorted(methods[row["id"]]))}
-        for row in Pokemon.objects.filter(pk__in=methods).values("id", "pokedex_number", "name", "image")
+        for row in Pokemon.objects.filter(pk__in=methods).values("id", "pokedex_number", "name", "image", "types")
     ]
     page_obj = Paginator(learners, ITEMS_PER_PAGE).get_page(request.GET.get("page"))
     return render(request, "move_detail.html", {
@@ -1080,7 +1111,7 @@ def item_detail(request, slug):
     item = Item.objects.filter(name__iexact=wanted).first()
     name = item.name if item else wanted.title()
     holders = [
-        row for row in Pokemon.objects.values("pokedex_number", "name", "image", "held_items")
+        row for row in Pokemon.objects.values("pokedex_number", "name", "image", "types", "held_items")
         if name in (row["held_items"] or [])
     ]
     if item is None and not holders:

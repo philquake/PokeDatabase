@@ -3,6 +3,7 @@
 {% load pokemon_extras %}
 
 {% block extra_css %}
+    <link href="{% static 'css/listing.css' %}" rel="stylesheet">
     <link href="{% static 'css/moves.css' %}" rel="stylesheet">
 {% endblock %}
 
@@ -11,28 +12,31 @@
 {% block content %}
 {% include "partials/move_sprite.html" %}
 
-<section class="moves-page">
-  <header class="moves-header">
-    <p class="moves-eyebrow">Battle reference</p>
-    <h1 class="moves-title">Moves</h1>
-    <p class="moves-total">
-      {% if filtering %}{{ total }} of {{ stored_count }} moves{% else %}{{ stored_count }} moves{% endif %}
+{% include "partials/type_shapes.html" %}
+<header class="page-hero type-electric">
+  {% include "partials/page_hero_decor.html" with word="Moves" shape="electric" %}
+  <div class="page-hero-inner">
+    <h1 class="list-title">Moves</h1>
+    <p class="list-subtitle">
+    {% if filtering %}{{ total }} of {{ stored_count }} moves{% else %}{{ stored_count }} moves{% endif %}
     </p>
-  </header>
+  </div>
+</header>
+<section class="list-page">
 
   {% if not stored_count %}
-    <div class="moves-empty">
+    <div class="list-empty">
       <h2>No move data yet</h2>
       <p>Moves are loaded from PokéAPI. Run <code>python manage.py sync_moves --only-known</code> to fetch the moves your Pokémon learn, or <code>python manage.py sync_moves</code> for every move.</p>
     </div>
   {% else %}
 
-  <form class="moves-filters" method="get" action="{% url 'moves' %}">
-    <div class="moves-field moves-field-search">
+  <form class="list-filters filters-moves" method="get" action="{% url 'moves' %}">
+    <div class="list-field">
       <label for="moves-q">Name</label>
       <input id="moves-q" type="search" name="q" value="{{ q }}" placeholder="e.g. Flamethrower" autocomplete="off">
     </div>
-    <div class="moves-field">
+    <div class="list-field">
       <label for="moves-type">Type</label>
       <select id="moves-type" name="type">
         <option value="">All types</option>
@@ -41,7 +45,7 @@
         {% endfor %}
       </select>
     </div>
-    <div class="moves-field">
+    <div class="list-field">
       <label for="moves-category">Category</label>
       <select id="moves-category" name="category">
         <option value="">All categories</option>
@@ -50,7 +54,7 @@
         {% endfor %}
       </select>
     </div>
-    <div class="moves-field moves-field-sort">
+    <div class="list-field">
       <label for="moves-sort">Sort by</label>
       <select id="moves-sort" name="sort">
         <option value="">Name</option>
@@ -59,9 +63,9 @@
         {% endif %}{% endfor %}
       </select>
     </div>
-    <div class="moves-actions">
+    <div class="list-actions">
       <button type="submit" class="btn btn-primary">Apply</button>
-      {% if filtering or query %}<a class="moves-reset" href="{% url 'moves' %}">Reset</a>{% endif %}
+      {% if filtering or query %}<a class="list-reset" href="{% url 'moves' %}">Reset</a>{% endif %}
     </div>
   </form>
 
@@ -72,7 +76,7 @@
   </ul>
 
   {% if page_obj %}
-    <div class="moves-card moves-results">
+    <div class="list-card">
       <table class="moves-table moves-list no-level">
         <thead>
           <tr>
@@ -104,7 +108,7 @@
     </div>
 
     {% if page_obj.paginator.num_pages > 1 %}
-      <nav class="moves-pagination" aria-label="Moves pages">
+      <nav class="list-pagination" aria-label="Moves pages">
         {% if page_obj.has_previous %}
           <a href="?{% if query %}{{ query }}&amp;{% endif %}page={{ page_obj.previous_page_number }}" rel="prev">&larr; Previous</a>
         {% endif %}
@@ -115,7 +119,7 @@
       </nav>
     {% endif %}
   {% else %}
-    <div class="moves-empty">
+    <div class="list-empty">
       <h2>No moves match</h2>
       <p>Try a different name, or <a href="{% url 'moves' %}">reset the filters</a>.</p>
     </div>

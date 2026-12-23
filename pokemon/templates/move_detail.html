@@ -11,10 +11,10 @@
 {% block content %}
 {% include "partials/move_sprite.html" %}
 <section class="list-page">
-  <p class="list-breadcrumb"><a href="{% url 'moves' %}">&larr; All moves</a></p>
-  <header class="list-header">
-    <p class="list-eyebrow">Move{% if move.generation %} &middot; Generation {{ move.generation }}{% endif %}</p>
+  <header class="list-header{% if move %} type-{{ move.type|lower }}{% endif %}">
+    <p class="list-breadcrumb"><a href="{% url 'moves' %}">&larr; All moves</a></p>
     <h1 class="list-title">{{ name }}</h1>
+    {% if move.generation %}<p class="list-subtitle"><strong>Generation {{ move.generation }}</strong></p>{% endif %}
     {% if move %}
       <p class="list-subtitle">{{ move.effect }}</p>
     {% else %}
