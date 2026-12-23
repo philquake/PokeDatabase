@@ -1,5 +1,3 @@
-/* Same palette tokens the Pokémon page defines, so the move tables look identical on both pages. */
-
 /* Shared move components: used by the Pokémon page's Moves tab and the Moves list page. */
 .move-type {
   display: inline-block;
@@ -41,8 +39,8 @@
 }
 
 .moves-card {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--color-panel);
+  border: 2px solid var(--color-panel-border);
   border-radius: 14px;
   padding: 14px 16px;
 }
@@ -55,11 +53,9 @@
   cursor: pointer;
   min-height: 44px;
   font-family: var(--font-body);
-  font-size: var(--text-sm);
+  font-size: var(--text-base);
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  color: var(--color-yellow);
+  color: var(--color-ink);
 }
 
 .moves-card-title::before { content: "▾"; order: -1; margin-right: 8px; font-size: var(--text-base); transition: transform 0.15s; }
@@ -67,12 +63,12 @@
 .moves-card-title { justify-content: flex-start; }
 .moves-card-title::-webkit-details-marker { display: none; }
 .moves-card[open] > .moves-card-title { margin-bottom: 8px; }
-.moves-card-title:focus-visible { outline: 2px solid var(--color-yellow); outline-offset: 2px; }
+.moves-card-title:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 
 .moves-count {
   font-size: var(--text-xs);
   color: var(--hex-muted);
-  background: rgba(255, 255, 255, 0.07);
+  background: var(--color-light-bg);
   border-radius: 50px;
   padding: 1px 8px;
 }
@@ -107,7 +103,7 @@
 .moves-table .col-cat { text-align: center; width: 3.2rem; }
 .moves-table .move-name { font-weight: 600; min-width: 9rem; }
 .moves-table .col-effect { color: var(--hex-muted); line-height: 1.4; min-width: 14rem; }
-.moves-table tbody tr:hover { background: rgba(255, 255, 255, 0.04); }
+.moves-table tbody tr:hover { background: var(--color-light-bg); }
 
 
 
@@ -164,99 +160,20 @@
   .move-type { min-width: 0; padding: 3px 8px; font-size: var(--text-xs); }
 }
 
-/* ===== Moves list page ===== */
-.moves-page { max-width: 1100px; margin: 0 auto; padding: 32px 20px 56px; }
+.move-name a { color: inherit; text-decoration: underline; text-decoration-color: rgba(20, 23, 43, 0.35); text-underline-offset: 3px; }
 
-.moves-header { margin-bottom: 24px; }
-.moves-eyebrow {
-  margin: 0 0 6px;
-  font-size: var(--text-sm);
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--color-yellow);
-}
-.moves-title { font-family: var(--font-display); font-size: clamp(2rem, 5vw, 3rem); margin: 0 0 4px; }
-.moves-total { margin: 0; color: var(--color-text-muted); }
-
-.moves-filters {
-  display: grid;
-  grid-template-columns: 2fr 1fr 1fr 1fr auto;
-  gap: 12px;
-  align-items: end;
-  margin-bottom: 16px;
-  padding: 16px;
-  background: var(--color-panel);
-  border: 1px solid var(--color-panel-border);
-  border-radius: var(--radius-md);
-}
-.moves-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.moves-field label { font-size: var(--text-sm); font-weight: 600; color: var(--color-text-muted); }
-.moves-field input,
-.moves-field select {
-  width: 100%;
-  min-height: 44px;
-  padding: 8px 12px;
-  color: var(--color-white);
-  background: var(--color-bg-hero-bottom);
-  border: 1px solid var(--color-panel-border);
-  border-radius: var(--radius-sm);
-  font-family: var(--font-body);
-  font-size: var(--text-base);
-}
-.moves-field input::placeholder { color: var(--color-text-muted); }
-.moves-field input:focus-visible,
-.moves-field select:focus-visible {
-  outline: 2px solid var(--color-yellow);
-  outline-offset: 1px;
-  border-color: var(--color-yellow);
-}
-.moves-actions { display: flex; align-items: center; gap: 14px; }
-.moves-actions .btn { min-height: 44px; cursor: pointer; }
-.moves-reset { color: var(--color-text-muted); text-decoration: underline; }
-.moves-reset:hover { color: var(--color-white); }
-.moves-reset:focus-visible,
-.moves-pagination a:focus-visible,
-.moves-list th a:focus-visible { outline: 2px solid var(--color-yellow); outline-offset: 3px; border-radius: 4px; }
-
-.moves-results { padding: 8px 18px; }
+/* Moves list page: the same tables inside the shared list-page card */
 .moves-list th a { color: inherit; }
-.moves-list th a:hover { color: var(--color-white); }
+.moves-list th a:hover { color: var(--color-ink); }
+.moves-list th a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; border-radius: 4px; }
 .moves-list th[aria-sort="ascending"] a::after { content: " \25B2"; font-size: 0.65em; }
 .moves-list th[aria-sort="descending"] a::after { content: " \25BC"; font-size: 0.65em; }
 .moves-list .move-name { min-width: 10rem; }
-
-.moves-pagination {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 24px;
-  margin-top: 24px;
-  color: var(--color-text-muted);
-}
-.moves-pagination a { color: var(--color-yellow); font-weight: 600; padding: 10px 4px; }
-.moves-pagination a:hover { color: var(--color-yellow-hover); }
-
-.moves-empty {
-  padding: 40px 24px;
-  text-align: center;
-  background: var(--color-panel);
-  border: 1px solid var(--color-panel-border);
-  border-radius: var(--radius-md);
-}
-.moves-empty h2 { font-family: var(--font-display); font-size: var(--text-xl); margin: 0 0 8px; }
-.moves-empty p { margin: 0 auto; max-width: 52ch; color: var(--color-text-muted); }
-.moves-empty code { color: var(--color-yellow); }
-.moves-empty a { color: var(--color-yellow); text-decoration: underline; }
-
+.moves-list thead th { position: sticky; top: var(--topbar-height); z-index: 2; background: var(--color-panel); }
+.filters-moves { grid-template-columns: 2fr 1fr 1fr 1fr auto; }
 @media (max-width: 900px) {
-  .moves-filters { grid-template-columns: 1fr 1fr; }
-  .moves-field-search { grid-column: 1 / -1; }
-  .moves-actions { grid-column: 1 / -1; }
+  .filters-moves { grid-template-columns: 1fr 1fr; }
+  .filters-moves .list-field:first-child,
+  .filters-moves .list-actions { grid-column: 1 / -1; }
 }
-@media (max-width: 767px) {
-  .moves-page { padding: 24px 16px 40px; }
-  .moves-results { padding: 4px 14px; }
-  .moves-list .move-name { min-width: 0; }
-}
-.move-name a { color: inherit; text-decoration: underline; text-decoration-color: rgba(255, 255, 255, 0.35); text-underline-offset: 3px; }
+@media (max-width: 767px) { .moves-list .move-name { min-width: 0; } }

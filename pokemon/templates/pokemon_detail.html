@@ -12,113 +12,140 @@
 
 {% block content %}
 {% include "partials/move_sprite.html" %}
-<div class="pokemon-hero-container">
-  <div class="pokemon-hero hero-glow-{{ pokemon.types.0|lower }}">
-    
-    <!-- Left Column: Name, Type, Ability -->
-    <article class="hero-card">
-      <div class="pokemon-hero-left">
-        <h1 class="pokemon-hero-name{% if display_name|length > 11 %} is-long{% endif %}">{{ display_name }}</h1>
-        <div class="pokemon-hero-types">
-          {% for type in pokemon.types %}
-            <span class="pokemon-type type-{{ type|lower }}">{{ type|upper }}</span>
-          {% endfor %}
-        </div>
-        <div class ="abilities-section">
-          <span class="abilities-title">Abilities</span>
-          <div class="abilities-card">
-            {% for ability in pokemon.abilities %}
-              <span class="pokemon-hero-ability">{{ ability.name }}</span>
-            {% endfor %}
-          </div>
-        </div>
-          {% include "partials/evolution_chain.html" with container_class="tab-evolution" %}      
-      </div> 
-    </article>
+{% include "partials/type_shapes.html" %}
+<div class="dex">
 
-    <!-- Center Column: Image -->
-    <article class="hero-card">
-      <div class="pokemon-hero-center">
-        <img class="pokemon-hero-img" src="{{ pokemon.image }}" alt="Official artwork of {{ display_name }}">
+<header class="dex-hero type-{{ pokemon.types.0|lower }}">
+  {% for piece in "12345" %}<svg class="dex-shape" viewBox="0 0 100 100" aria-hidden="true"><use href="#type-shape-{{ pokemon.types.0|lower }}"/></svg>{% endfor %}
+  <p class="dex-word" aria-hidden="true" style="--letters: {{ pokemon.name|length }}">{{ pokemon.name }}</p>
+  <div class="dex-hero-inner">
+    <div class="dex-intro">
+      <p class="dex-number">#{{ pokemon.pokedex_number|stringformat:"03d" }}</p>
+      <h1 class="pokemon-hero-name{% if display_name|length > 11 %} is-long{% endif %}">{{ display_name }}</h1>
+      <div class="pokemon-hero-types">
+        {% for type in pokemon.types %}
+          <a class="pokemon-type type-{{ type|lower }}" href="{% url 'type_detail' type|lower %}">{{ type|upper }}</a>
+        {% endfor %}
       </div>
-    </article>
-
-    <!-- Right Column: Stats & Weakness -->
-    <article class="hero-card">
-      <div class="pokemon-hero-right">
-        <h2 class="stats-title">Base Stats</h2>          
-            {{ pokemon.base_stats|json_script:"base-stats-data" }}
-            <div class="hex-chart-wrap"
-                data-hex-chart
-                data-type="{{ pokemon.types.0 }}"
-                data-stats-id="base-stats-data">
-            </div>
-            <div class="weakness">
-              <h2 class="weakness-title">Weakness</h2>
-              {% for d in type_defenses %}{% if d.multiplier > 1 %}
-                <span class="weakness-type type-{{ d.slug }}">{{ d.slug|upper }}{% if d.multiplier == 4 %} <span class="weakness-quad" title="Takes 4&times; damage">4&times;</span>{% endif %}</span>
-              {% endif %}{% endfor %}
-            </div>
-          </div>
-    </article>
-
+      <dl class="dex-quick">
+        <div>
+          <dt>Abilities</dt>
+          <dd>{% for ability in pokemon.abilities %}<span class="pokemon-hero-ability">{{ ability.name }}</span>{% endfor %}</dd>
+        </div>
+        <div>
+          <dt>Weak to</dt>
+          <dd>{% for d in type_defenses %}{% if d.multiplier > 1 %}<span class="weakness-type type-{{ d.slug }}">{{ d.slug|upper }}{% if d.multiplier == 4 %} <span class="weakness-quad" title="Takes 4&times; damage">4&times;</span>{% endif %}</span>{% endif %}{% endfor %}</dd>
+        </div>
+      </dl>
+    </div>
+    <img class="pokemon-hero-img" src="{{ pokemon.image }}" alt="Official artwork of {{ display_name }}">
   </div>
-</div>
+</header>
 
-<!-- ============================================================
-     SECTION NAV — sticky tab bar, pins under the site navbar
-     once scrolled past the hero
-     ============================================================ -->
 {% include "partials/form_switcher.html" %}
 
 <nav class="pdex-cornav" aria-label="Pokémon detail sections">
-  <div class="pdex-cornav-items" id="tabList" role="tablist">
-
-    <button class="pdex-cornav-item active" id="tab-overview" data-bs-toggle="tab"
-            data-bs-target="#panel-overview" type="button" role="tab"
-            aria-controls="panel-overview" aria-selected="true">Overview</button>
-
-    <button class="pdex-cornav-item" id="tab-moves" data-bs-toggle="tab"
-            data-bs-target="#panel-moves" type="button" role="tab"
-            aria-controls="panel-moves" aria-selected="false">Moves</button>
-
-    <button class="pdex-cornav-item" id="tab-evolution" data-bs-toggle="tab"
-            data-bs-target="#panel-evolution" type="button" role="tab"
-            aria-controls="panel-evolution" aria-selected="false">Evolution</button>
-
-    {% if not active_form %}
-    <button class="pdex-cornav-item" id="tab-location" data-bs-toggle="tab"
-            data-bs-target="#panel-location" type="button" role="tab"
-            aria-controls="panel-location" aria-selected="false">Location</button>
-    {% endif %}
-
-    <button class="pdex-cornav-item" id="tab-breeding" data-bs-toggle="tab"
-            data-bs-target="#panel-breeding" type="button" role="tab"
-            aria-controls="panel-breeding" aria-selected="false">Breeding</button>
-
+  <div class="pdex-cornav-items">
+    <a class="pdex-cornav-item" id="tab-stats" href="#panel-stats">Stats</a>
+    <a class="pdex-cornav-item" id="tab-defenses" href="#panel-defenses">Defenses</a>
+    <a class="pdex-cornav-item" id="tab-evolution" href="#panel-evolution">Evolution</a>
+    <a class="pdex-cornav-item" id="tab-moves" href="#panel-moves">Moves</a>
+    {% if not active_form %}<a class="pdex-cornav-item" id="tab-location" href="#panel-location">Locations</a>{% endif %}
+    <a class="pdex-cornav-item" id="tab-facts" href="#panel-facts">Facts</a>
   </div>
 </nav>
 
-<div class="panels tab-content">
+<div class="dex-sections">
 
-<!-- OVERVIEW -->
-<section class="panel tab-pane fade show active" id="panel-overview" role="tabpanel" aria-labelledby="tab-overview">
+  <section class="dex-section" id="panel-stats" aria-labelledby="h-stats">
+    <h2 id="h-stats">Base stats</h2>
+    <div class="detail-card">
+      <div class="stat-head" aria-hidden="true"><span>Stat</span><span>Base</span><span></span><span>At level 100</span></div>
+      <ul class="stat-rows">
+        {% for stat_name, stat_value in pokemon.base_stats.items %}
+          {% with range=stat_ranges|get_item:stat_name %}
+            <li class="stat-row">
+              <span class="stat-label">{{ stat_name }}</span>
+              <span class="stat-val">{{ stat_value }}</span>
+              <div class="stat-bar-track"><div class="stat-bar-fill" style="width:{% widthratio stat_value 255 100 %}%"></div></div>
+              <span class="stat-range">{{ range.min }}&ndash;{{ range.max }}</span>
+            </li>
+          {% endwith %}
+        {% endfor %}
+      </ul>
+      <p class="stat-total"><span>Total</span> <b>{{ pokemon.stat_total }}</b></p>
+    </div>
+  </section>
 
-  <div class="overview-columns">
+  <section class="dex-section" id="panel-defenses" aria-labelledby="h-defenses">
+    <h2 id="h-defenses">Type defenses</h2>
+    <div class="defense-groups">
+      {% for group in defense_groups %}
+        <div class="detail-card defense-group">
+          <h3>{{ group.title }}</h3>
+          <div class="defense-grid">
+            {% for d in group.cells %}
+              <a class="defense-cell state-{{ d.state }}" href="{% url 'type_detail' d.slug %}" title="{{ d.name }}" aria-label="{{ d.name }}: takes {{ d.label }} damage">
+                <span class="chip type-{{ d.slug }}">{{ d.name }}</span>
+                <span class="mult mult-{{ d.state }}">{% if d.state != "x1" %}{{ d.label|cut:"×" }}{% endif %}</span>
+              </a>
+            {% endfor %}
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
 
-    <div class="detail-card overview-species">
-      <h3>Species</h3>
-      <dl class="kv-list">
+  <section class="dex-section" id="panel-evolution" aria-labelledby="h-evolution">
+    <h2 id="h-evolution">Evolution</h2>
+    <div class="detail-card">
+      {% include "partials/evolution_chain.html" %}
+    </div>
+  </section>
+
+  <section class="dex-section" id="panel-moves" aria-labelledby="h-moves">
+    <h2 id="h-moves">Moves</h2>
+    <div class="detail-card">
+      {% if moves_from_base %}
+        <p class="detail-note">{{ active_form.label }} uses {{ pokemon.name }}&rsquo;s move list.</p>
+      {% endif %}
+      {% include "partials/move_legend.html" %}
+      {% if move_generations %}
+        {% include "partials/game_tabs.html" with generations=move_generations prefix="mv" kind="moves" %}
+      {% else %}
+        <p class="detail-empty">No move data for {{ display_name }} yet.</p>
+      {% endif %}
+    </div>
+  </section>
+
+  {% if not active_form %}
+  <section class="dex-section" id="panel-location" aria-labelledby="h-location">
+    <h2 id="h-location">Locations</h2>
+    <div class="detail-card">
+      {% if location_generations %}
+        {% include "partials/game_tabs.html" with generations=location_generations prefix="loc" kind="locations" %}
+      {% else %}
+        <p class="detail-empty">{{ pokemon.name }} can't be found in the wild &mdash; it may only be obtained through evolution, breeding, or special events.</p>
+      {% endif %}
+    </div>
+  </section>
+  {% endif %}
+
+  <section class="dex-section" id="panel-facts" aria-labelledby="h-facts">
+    <h2 id="h-facts">Facts</h2>
+    <div class="facts-grid">
+      <div class="detail-card">
+        <h3>Species</h3>
+        <dl class="kv-list">
         <div><dt>Generation</dt><dd >{{ pokemon.generation|default:"—"|cut:"generation-"|upper }}</dd></div>
         <div><dt>Species</dt><dd>{{ pokemon.category|default:"—" }}</dd></div>
         <div><dt>Height</dt><dd>{{ pokemon.height_m|default:"—" }} m</dd></div>
         <div><dt>Weight</dt><dd>{{ pokemon.weight_kg|default:"—" }} kg</dd></div>
       </dl>
-    </div>
-
-    <div class="detail-card overview-training">
-      <h3>Training</h3>
-      <dl class="kv-list">
+      </div>
+      <div class="detail-card">
+        <h3>Training</h3>
+        <dl class="kv-list">
         <div>
           <dt>Catch rate</dt>
           <dd>{{ pokemon.catch_rate|default:"—" }}{% if pokemon.catch_rate %} / 255{% endif %}</dd>
@@ -138,106 +165,17 @@
         Catch rate reflects the base value used in the capture formula — actual catch odds
         also depend on the target's current HP, status condition, and the ball used.
       </p>
-    </div>
-
-  </div>
-
-  <div class="overview-columns">
-
-    <div class="detail-card overview-stats">
-        <h3>Base stats</h3>
-        <ul class="stat-rows">
-          {% for stat_name, stat_value in pokemon.base_stats.items %}
-            {% with range=stat_ranges|get_item:stat_name %}
-              <li class="stat-row">
-                <span class="stat-label">{{ stat_name }}</span>
-                <span class="stat-val">{{ stat_value }}</span>
-                <div class="stat-bar-track">
-                  <div class="stat-bar-fill" style="width:{% widthratio stat_value 255 100 %}%"></div>
-                </div>
-                <span class="stat-range">{{ range.min }}&ndash;{{ range.max }}</span>
-              </li>
-            {% endwith %}
-          {% endfor %}
-        </ul>
       </div>
-
-      <div class="detail-card overview-weakness">
-      <h3>Type defenses</h3>
-      <p class="type-eff-note">Damage <em>{{ display_name }}</em> takes from each attacking type.</p>
-
-      <div class="defense-grid">
-        {% for d in type_defenses %}
-          <a class="defense-cell state-{{ d.state }}" href="{% url 'type_detail' d.slug %}" title="{{ d.name }}" aria-label="{{ d.name }}: takes {{ d.label }} damage">
-            <span class="chip type-{{ d.slug }}">{{ d.slug|slice:":3"|upper }}</span>
-            <span class="mult mult-{{ d.state }}">{% if d.state != "x1" %}{{ d.label|cut:"×" }}{% endif %}</span>
-          </a>
-        {% endfor %}
-      </div>
-    </div>
-  </div>
-</section>
-
-  <!-- MOVES -->
-  <section class="panel tab-pane fade" id="panel-moves" role="tabpanel" aria-labelledby="tab-moves">
-    <div class="detail-card">
-      <h3>Moves</h3>
-      {% if moves_from_base %}
-        <p class="detail-note">{{ active_form.label }} uses {{ pokemon.name }}&rsquo;s move list.</p>
-      {% endif %}
-      {% include "partials/move_legend.html" %}
-      {% if move_generations %}
-        {% include "partials/game_tabs.html" with generations=move_generations prefix="mv" kind="moves" %}
-      {% else %}
-        <p class="detail-empty">No move data for {{ display_name }} yet.</p>
-      {% endif %}
-    </div>
-  </section>
-
-  <!-- EVOLUTION -->
-  <section class="panel tab-pane fade" id="panel-evolution" role="tabpanel" aria-labelledby="tab-evolution">
-    <div class="detail-card">
-      <h3>Evolution chain</h3>
-      {% include "partials/evolution_chain.html" with container_class="tab-evolution" detailed=True %}    </div>
-  </section>
-
-  {% if not active_form %}
-  <!-- LOCATION -->
-  <section class="panel tab-pane fade" id="panel-location" role="tabpanel" aria-labelledby="tab-location">
-    <div class="detail-card">
-      <h3>Wild encounter locations</h3>
-      {% if location_generations %}
-        {% include "partials/game_tabs.html" with generations=location_generations prefix="loc" kind="locations" %}
-      {% else %}
-        <p class="detail-empty">{{ pokemon.name }} can't be found in the wild &mdash; it may only be obtained through evolution, breeding, or special events.</p>
-      {% endif %}
-    </div>
-  </section>
-  {% endif %}
-
-  <!-- BREEDING -->
-  <section class="panel tab-pane fade" id="panel-breeding" role="tabpanel" aria-labelledby="tab-breeding">
-    <div class="detail-card">
-      <h3>Gender ratio</h3>
-      {% if pokemon.gender %}
-        <div class="gender-bar">
-          <div class="m" style="width:{{ pokemon.gender.male_pct }}%"></div>
-          <div class="f" style="width:{{ pokemon.gender.female_pct }}%"></div>
-        </div>
-        <div class="gender-legend">
-          <span>&male; {{ pokemon.gender.male_pct }}%</span>
-          <span>&female; {{ pokemon.gender.female_pct }}%</span>
-        </div>
-      {% else %}
-        <p>Genderless.</p>
-      {% endif %}
-    </div>
-    <div class="detail-card">
-      <h3>Egg groups</h3>
-      <div class="egg-chip-row">
-        {% for group in pokemon.egg_groups %}
-          <span class="egg-chip">{{ group }}</span>
-        {% endfor %}
+      <div class="detail-card">
+        <h3>Breeding</h3>
+        {% if pokemon.gender %}
+          <div class="gender-bar"><div class="m" style="width:{{ pokemon.gender.male_pct }}%"></div><div class="f" style="width:{{ pokemon.gender.female_pct }}%"></div></div>
+          <div class="gender-legend"><span>&male; {{ pokemon.gender.male_pct }}% male</span><span>&female; {{ pokemon.gender.female_pct }}% female</span></div>
+        {% else %}
+          <p>Genderless.</p>
+        {% endif %}
+        <h4 class="egg-title">Egg groups</h4>
+        <div class="egg-chip-row">{% for group in pokemon.egg_groups %}<span class="egg-chip">{{ group }}</span>{% endfor %}</div>
       </div>
     </div>
   </section>
@@ -268,4 +206,5 @@
   {% endif %}
 </nav>
 
+</div>
 {% endblock %}

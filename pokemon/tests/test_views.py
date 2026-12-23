@@ -144,11 +144,24 @@ class PokemonDetailDefensesTest(PokemonDataTestCase):
         response, _ = self.cells("Kangaskhan")
         self.assertContains(response, 'aria-label="Fire: takes 1\u00d7 damage"')
 
-    def test_chips_use_the_three_letter_abbreviations_with_full_names_on_hover(self):
+    def test_chips_use_full_type_names(self):
         response, _ = self.cells("Charizard")
 
-        self.assertContains(response, ">FIG</span>")
+        self.assertContains(response, ">Fighting</span>")
         self.assertContains(response, 'title="Fighting"')
+
+    def test_defenses_are_grouped_weakest_first(self):
+        response, _ = self.cells("Charizard")
+        groups = {g["title"]: [c["slug"] for c in g["cells"]] for g in response.context["defense_groups"]}
+
+        self.assertEqual(list(groups), ["Weak to", "Resists", "Immune to", "Normal damage"])
+        self.assertEqual(groups["Weak to"][0], "rock")          # 4x leads
+        self.assertEqual(groups["Immune to"], ["ground"])
+        self.assertEqual(sum(map(len, groups.values())), 18)
+
+    def test_empty_defense_groups_are_left_out(self):
+        response, _ = self.cells("Kangaskhan")                  # Normal: nothing resisted
+        self.assertNotIn("Resists", [g["title"] for g in response.context["defense_groups"]])
 
     def test_there_is_no_key_under_the_defense_grid(self):
         response, _ = self.cells("Charizard")
@@ -159,6 +172,24 @@ class PokemonDetailDefensesTest(PokemonDataTestCase):
     def test_hero_weakness_chips_mark_quad_weaknesses(self):
         response, _ = self.cells("Charizard")
         self.assertContains(response, "weakness-quad")
+
+
+class PokemonDetailLayoutTest(PokemonDataTestCase):
+
+    def test_sections_appear_in_reading_order_with_jump_links(self):
+        html = self.client.get(reverse("pokemon_detail", args=["Charizard"])).content.decode()
+        ids = ["panel-stats", "panel-defenses", "panel-evolution", "panel-moves", "panel-location", "panel-facts"]
+        positions = [html.index(f'id="{i}"') for i in ids]
+
+        self.assertEqual(positions, sorted(positions))
+        for i in ids:
+            self.assertIn(f'href="#{i}"', html)
+
+    def test_stats_show_as_labelled_bars_with_a_total(self):
+        response = self.client.get(reverse("pokemon_detail", args=["Charizard"]))
+
+        self.assertContains(response, 'class="stat-total"')
+        self.assertNotContains(response, "data-hex-chart")
 
 
 class PokemonDetailPagerTest(PokemonDataTestCase):

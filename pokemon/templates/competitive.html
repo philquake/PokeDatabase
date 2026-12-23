@@ -10,12 +10,14 @@
 
 {% block content %}
 <p class="visually-hidden" data-navigation-status role="status" aria-live="polite"></p>
-<section class="list-page" data-async-page="competitive">
-  <header class="list-header">
-    <p class="list-eyebrow">Competitive</p>
+{% include "partials/type_shapes.html" %}
+<header class="page-hero type-fighting">
+  {% include "partials/page_hero_decor.html" with word="Rankings" shape="fighting" %}
+  <div class="page-hero-inner">
     <h1 class="list-title">Rankings</h1>
-    <p class="list-subtitle">Rank base Pokémon and alternate forms by their base stats or final Speed, and optionally narrow to one type. Forms are separate candidates; the base Pokédex count remains the species count. Base stats are a starting point: moves, abilities and held items decide real battles.</p>
-  </header>
+  </div>
+</header>
+<section class="list-page" data-async-page="competitive">
 
   {% if not stored_count %}
     <div class="list-empty">

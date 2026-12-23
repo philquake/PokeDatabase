@@ -9,11 +9,12 @@
 {% block title %}{{ type_name }} type{% endblock %}
 
 {% block content %}
+{% include "partials/type_shapes.html" %}
 <section class="list-page">
-  <p class="list-breadcrumb"><a href="{% url 'types' %}">&larr; All types</a></p>
-  <header class="list-header">
-    <p class="list-eyebrow">Type</p>
-    <h1 class="list-title"><span class="chip chip-lg type-{{ type_slug }}">{{ type_name }}</span></h1>
+  <header class="list-header type-{{ type_slug }}">
+    <p class="list-breadcrumb"><a href="{% url 'types' %}">&larr; All types</a></p>
+    <svg class="header-shape" viewBox="0 0 100 100" aria-hidden="true"><use href="#type-shape-{{ type_slug }}"/></svg>
+    <h1 class="list-title">{{ type_name }}</h1>
     <p class="list-subtitle">
       {{ pokemon|length }} base Pokémon &middot; {{ forms|length }} alternate form{{ forms|length|pluralize }} &middot;
       <a class="inline-link" href="{% url 'moves' %}?type={{ type_name }}">{{ move_count }} move{{ move_count|pluralize }}</a>
@@ -22,7 +23,7 @@
 
   <div class="matchup-grid">
     <div class="list-card matchup-card">
-      <h2 class="matchup-title">{{ type_name }} moves are&hellip;</h2>
+      <h2 class="matchup-title">When attacking</h2>
       <h3 class="matchup-label">Super effective against</h3>
       {% include "partials/type_chips.html" with slugs=matchups.attack.super %}
       <h3 class="matchup-label">Not very effective against</h3>
@@ -31,7 +32,7 @@
       {% include "partials/type_chips.html" with slugs=matchups.attack.no_effect %}
     </div>
     <div class="list-card matchup-card">
-      <h2 class="matchup-title">{{ type_name }} Pokémon are&hellip;</h2>
+      <h2 class="matchup-title">When defending</h2>
       <h3 class="matchup-label">Weak to</h3>
       {% include "partials/type_chips.html" with slugs=matchups.defend.weak %}
       <h3 class="matchup-label">Resistant to</h3>
@@ -40,7 +41,6 @@
       {% include "partials/type_chips.html" with slugs=matchups.defend.immune %}
     </div>
   </div>
-  <p class="list-subtitle matchup-note">Single-type matchups. A dual-type Pokémon multiplies the effect of each of its types.</p>
 
   <h2 class="list-section-title">{{ type_name }}-type Pokémon</h2>
   {% if pokemon %}

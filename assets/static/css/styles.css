@@ -6,26 +6,32 @@
   --color-bg-header: #0d1120;
   --color-bg-hero-top: #171d3d;
   --color-bg-hero-bottom: #10142a;
-  --color-panel: #1b2244;
-  --color-panel-border: #2b3363;
+  --color-panel: #ffffff;
+  --color-panel-border: #dfe2f0;
+  --color-field: #ffffff;
+  --color-light-bg: #eef0fa;
+  --color-link: #2b46a8;
+  --color-link-hover: #14172b;
+  --color-focus: var(--color-ink);
+  --topbar-height: 91px; /* the navbar's rendered height, for sticky bars below it */
 
   --color-yellow: #f4c430;
   --color-yellow-hover: #ffd54a;
   --color-white: #ffffff;
   --color-ink: #14172b;            /* dark label on yellow/light chips */
-  --hex-grid: #343a48;
+  --hex-grid: var(--color-panel-border);
   --hex-muted: var(--color-text-muted);
-  --hex-text: #eef0f5;
-  --color-text-muted: #a6adc9;
-  --color-text-faint: #7a82a8;
+  --hex-text: var(--color-ink);
+  --color-text-muted: #54597a;
+  --color-text-faint: #54597a;
 
   --color-fire-bg: #1a1220;
   --color-fire-text: #f4c430;
 
   /* Poké-red: the second brand accent (Poké Ball). Use it for emphasis and tags; yellow stays the primary action colour. */
-  --color-special: #6b9bff;
+  --color-special: #2f5fd0;
   --color-red: #e2492c;
-  --color-red-hover: #f0644a;
+  --color-red-hover: #b93a20;
   --color-red-strong: #b93a20;     /* carries white text (5.7:1) and sits on light surfaces (5.0:1) */
 
   /* Fonts (self-hosted, see css/fonts.css): Fredoka headings, Inter text, DM Mono for numbers/tags. */
@@ -58,8 +64,8 @@
 body {
   font-family: var(--font-body);
   line-height: 1.6;
-  background: var(--color-bg-hero-bottom);
-  color: var(--color-white);
+  background: var(--color-light-bg);
+  color: var(--color-ink);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -133,7 +139,15 @@ img {
 
 /* ===== Header / topbar (base.html) ===== */
 
+@media (max-width: 991.98px) { :root { --topbar-height: 83px; } }
+
 .topbar {
+  --color-panel: #1b2244;
+  --color-panel-border: #2b3363;
+  --color-text-muted: #a6adc9;
+  --color-text-faint: #7a82a8;
+  --color-focus: var(--color-yellow);
+  color: var(--color-white);
   background: var(--color-bg-header);
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
   z-index: 1020;
@@ -431,7 +445,6 @@ img {
 /* ===== Featured Pokémon (home.html) ===== */
 
 :root {
-  --color-light-bg: #eef0fa;
   --color-heading-dark: #12162b;
   --color-body-dark: #5b6284;
   --color-eyebrow: #e2492c;
@@ -439,7 +452,7 @@ img {
 
 .featured {
   background: var(--color-light-bg);
-  padding: 32px 48px 96px;
+  padding: 48px 48px 64px;
   position: relative;
 }
 
@@ -453,19 +466,7 @@ img {
   align-items: flex-end;
   justify-content: space-between;
   gap: 24px;
-  margin-bottom: 44px;
-}
-
-.eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--color-eyebrow);
-  font-weight: 700;
-  font-size: var(--text-sm);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  margin-bottom: 12px;
+  margin-bottom: 24px;
 }
 
 .featured-title {
@@ -473,12 +474,7 @@ img {
   font-size: clamp(2rem, 3.5vw, 2.75rem);
   font-weight: 800;
   color: var(--color-heading-dark);
-  margin-bottom: 10px;
-}
-
-.featured-subtitle {
-  color: var(--color-body-dark);
-  font-size: var(--text-lg);
+  margin-bottom: 0;
 }
 
 .btn-dark {
@@ -508,18 +504,18 @@ img {
 
 /* -- Card -- */
 
+.poke-card[class*="type-"],
 .poke-card {
-  background: var(--color-panel);
-  border: 1px solid var(--color-panel-border);
-  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--type-color, #ffffff) 45%, white);
+  color: var(--color-ink);
+  border-radius: 20px;
   overflow: hidden;
   transition: transform var(--transition-fast), box-shadow var(--transition-fast), border-color var(--transition-fast);
 }
 
 .poke-card:hover {
   transform: translateY(-6px);
-  border-color: rgba(244, 196, 48, 0.4);
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 14px 28px rgba(20, 23, 43, 0.18);
 }
 
 .poke-card-art {
@@ -529,13 +525,6 @@ img {
   display: flex;
   align-items: center;
   justify-content: center;
-}
-
-.poke-card-glow {
-  position: absolute;
-  inset: 12px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.06), transparent 70%);
 }
 
 .poke-card-img {
@@ -593,12 +582,12 @@ img {
 
 /* ===== Damage multiplier boxes: shared by the Types chart and the Pokémon page defence grid =====
    2 / 1/2 / 0 are the chart's classic colours; 4 and 1/4 are the stronger shades of 2 and 1/2. Labels are all >= 4.5:1. */
-.mult { width: 38px; height: 30px; text-align: center; border-radius: 6px; font-family: var(--font-display); font-weight: 800; font-size: var(--text-sm); background: rgba(255, 255, 255, 0.04); }
+.mult { width: 38px; height: 30px; line-height: 30px; text-align: center; border-radius: 6px; font-family: var(--font-display); font-weight: 800; font-size: var(--text-sm); background: var(--color-light-bg); color: var(--color-ink); }
 .mult-weak, .mult-x2      { background: #4caf50; color: #0a2e0a; }   /* 5.4:1 */
 .mult-x4                  { background: #1b7a35; color: #fff; }      /* 5.4:1 */
 .mult-resist, .mult-half  { background: #c9a227; color: #2a2205; }   /* 6.5:1 */
 .mult-quarter             { background: #8a6500; color: #fff; }      /* 5.3:1 */
-.mult-immune              { background: #05060d; color: #eee; box-shadow: inset 0 0 0 1px var(--color-panel-border); }
+.mult-immune              { background: #05060d; color: #eee; }
 
 .poke-card-body {
   padding: 4px 20px;
@@ -615,11 +604,11 @@ img {
   font-family: var(--font-display);
   font-size: var(--text-xl);
   font-weight: 700;
-  color: var(--color-white);
+  color: var(--color-ink);
 }
 
 .poke-card-id {
-  color: var(--color-yellow);
+  color: var(--color-ink);
   font-weight: 600;
   font-size: var(--text-sm);
 }
@@ -646,7 +635,7 @@ img {
 }
 
 .poke-stat dd {
-  color: var(--color-white);
+  color: var(--color-ink);
   font-weight: 600;
   font-size: var(--text-base);
 }
@@ -705,8 +694,7 @@ footer {
 
 
 .browse {
-  background: var(--color-light-bg);
-  padding: 0px 48px 96px;
+  padding: 0 48px 64px;
   position: relative;
 }
 
@@ -715,15 +703,7 @@ footer {
   margin: 0 auto;
 }
 
-.browse-header {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 12px;
-    margin-bottom: 44px;
-    text-align: center;
-}
+.browse-header { margin-bottom: 24px; }
 
 .browse-grid {
   display: grid;
@@ -733,8 +713,7 @@ footer {
 
 .browse-card {
   background: var(--color-white);
-  border: 1px solid var(--color-text-muted);
-  border-radius: var(--radius-md);
+  border-radius: 20px;
   overflow: hidden;
   transition: transform var(--transition-fast), box-shadow var(--transition-fast),
   border-color var(--transition-fast), background var(--transition-fast);
@@ -743,9 +722,8 @@ footer {
 
 .browse-card:hover {
   transform: translateY(-6px);
-  border-color: rgba(244, 196, 48, 0.4);
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.25);
-  background: var(--color-panel);
+  box-shadow: 0 14px 28px rgba(20, 23, 43, 0.18);
+  background: var(--color-yellow);
 }
 
 .browse-card > a {
@@ -775,24 +753,6 @@ footer {
   font-size: var(--text-lg);
   font-weight: 700;
   color: var(--color-heading-dark);
-  margin-bottom: 8px;
-  transition: color var(--transition-fast);
-}
-
-.browse-card:hover .browse-card-name {
-  color: var(--color-white);
-}
-
-.browse-text {
-  color: var(--color-body-dark);
-  font-family: var(--font-body);
-  font-size: var(--text-base);
-  line-height: 1.5;
-  transition: color var(--transition-fast);
-}
-
-.browse-card:hover .browse-text {
-  color: var(--color-text-muted);
 }
 
 /* .EOP-inner{
@@ -801,7 +761,6 @@ footer {
 
 .EOP-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
   place-items: center;
   gap: 24px;
   padding: 40px 0px 10px;
@@ -809,7 +768,7 @@ footer {
 
 .EOP-title{
   display: block;
-  color: var(--color-white);
+  color: var(--color-ink);
   font-size: clamp(1.3rem, 3.5vw, 1.75rem);
   font-family: var(--font-display);
   font-weight: 700;
@@ -830,31 +789,23 @@ footer {
 
 /* ===== Icons (inline SVG) ===== */
 .icon { display: block; flex: none; }
-.eyebrow-icon { display: inline-flex; }
-.eyebrow-icon .icon { fill: currentColor; width: 0.9em; height: 0.9em; }
 .browse-card-type-icon { color: #b93a20; transition: color var(--transition-fast), transform var(--transition-fast); }
 .browse-card-type-icon .icon { width: 1.75rem; height: 1.75rem; }
-.browse-card:hover .browse-card-type-icon { color: var(--color-yellow); }
+.browse-card:hover .browse-card-type-icon { color: var(--color-ink); }
 
-
-/* Eyebrow on the light "Browse" section needs a darker orange for 4.5:1 */
-.browse .eyebrow { color: var(--color-red-strong); }
-
-/* Footer entries that don't link anywhere yet */
-.EOP-soon { color: var(--color-text-faint); cursor: default; }
 
 /* ===== Keyboard focus ===== */
 .poke-card a:focus-visible,
 .browse-card a:focus-visible,
 .EOP-table a:focus-visible,
 .btn:focus-visible {
-  outline: 2px solid var(--color-yellow);
+  outline: 2px solid var(--color-focus);
   outline-offset: 3px;
   border-radius: var(--radius-sm);
 }
 .search-icon-nav { display: inline-flex; min-width: 44px; min-height: 44px; align-items: center; justify-content: center; }
 .search-icon-nav .icon { width: 1.25rem; height: 1.25rem; }
-.search-icon-nav:focus-visible { outline: 2px solid var(--color-yellow); outline-offset: 2px; }
+.search-icon-nav:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 
 /* Browse cards: 2 columns on tablets/phones, 1 on very narrow screens */
 @media (max-width: 767px) {
@@ -896,9 +847,9 @@ footer {
   border: 1px solid var(--color-panel-border);
   border-left-width: 4px;
   background: var(--color-panel);
-  color: var(--color-white);
+  color: var(--color-ink);
 }
 .messages li + li { margin-top: 8px; }
-.messages li.error { border-color: var(--color-red); background: rgba(226, 73, 44, 0.14); }
-.messages li.warning, .messages li.info { border-color: var(--color-yellow); background: rgba(244, 196, 48, 0.1); }
-.messages li.success { border-color: #4caf50; background: rgba(76, 175, 80, 0.12); }
+.messages li.error { border-color: var(--color-red); background: #fdeae6; }
+.messages li.warning, .messages li.info { border-color: var(--color-yellow); background: #fff7da; }
+.messages li.success { border-color: #4caf50; background: #e8f6e8; }

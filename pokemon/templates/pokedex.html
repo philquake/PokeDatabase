@@ -10,15 +10,18 @@
 
 {% block content %}
 
-<section class="pokedex-page list-page">
-  <header class="list-header">
-    <p class="list-eyebrow">The complete National Dex</p>
+{% include "partials/type_shapes.html" %}
+<header class="page-hero page-hero-wide type-fire">
+  {% include "partials/page_hero_decor.html" with word="Pokédex" shape="fire" %}
+  <div class="page-hero-inner">
     <h1 class="list-title">The Pokédex</h1>
     <p class="list-subtitle">
-      Showing {{ pokemon_count }} of {{ stored_count }} Pokémon catalogued
-      {% if form_count %}&middot; <a class="inline-link" href="{% url 'forms' %}">{{ form_count }} alternate form{{ form_count|pluralize }}</a>{% endif %}
+    {% if filtering %}{{ pokemon_count }} of {{ stored_count }}{% else %}{{ stored_count }}{% endif %} Pokémon
+    {% if form_count %}&middot; <a class="inline-link" href="{% url 'forms' %}">{{ form_count }} alternate form{{ form_count|pluralize }}</a>{% endif %}
     </p>
-  </header>
+  </div>
+</header>
+<section class="pokedex-page list-page">
 
   <form class="pokedex-filters" method="get" action="{% url 'pokedex' %}" aria-label="Filter Pokémon">
     <div class="pokedex-filter-field">
@@ -57,7 +60,7 @@
   {% if pokemon_data %}
   <div class="pokemon-grid">
     {% for pokemon in pokemon_data %}
-      <a class="pokemon-card" href="{% url 'pokemon_detail' name=pokemon.name %}">
+      <a class="pokemon-card type-{{ pokemon.types.0|lower }}" href="{% url 'pokemon_detail' name=pokemon.name %}">
         <span class="pokemon-tag">No. {{ pokemon.pokedex_number|stringformat:"03d" }}</span>
         <div class="pokemon-art">
           <img src="{{ pokemon.image }}" alt="{{ pokemon.name }}" name="pokemon-image" loading="lazy">

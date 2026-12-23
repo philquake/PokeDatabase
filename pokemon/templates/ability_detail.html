@@ -9,10 +9,10 @@
 
 {% block content %}
 <section class="list-page">
-  <p class="list-breadcrumb"><a href="{% url 'abilities' %}">&larr; All abilities</a></p>
   <header class="list-header">
-    <p class="list-eyebrow">Ability{% if ability.generation %} &middot; Generation {{ ability.generation }}{% endif %}</p>
+    <p class="list-breadcrumb"><a href="{% url 'abilities' %}">&larr; All abilities</a></p>
     <h1 class="list-title">{{ ability.name }}</h1>
+    {% if ability.generation %}<p class="list-subtitle"><strong>Generation {{ ability.generation }}</strong></p>{% endif %}
     {% if ability.effect %}
       <p class="list-subtitle">{{ ability.effect }}</p>
     {% else %}

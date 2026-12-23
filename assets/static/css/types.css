@@ -1,10 +1,9 @@
 /* Types pages: chart, matchup cards, large chip. */
 .chip-lg { font-size: var(--text-lg); padding: 6px 22px; }
 .chip.muted, .muted { color: var(--color-text-muted); font-size: var(--text-sm); }
-.inline-link { color: var(--color-yellow); text-decoration: underline; }
 a.chip { transition: filter var(--transition-fast); }
 a.chip:hover { filter: brightness(1.12); }
-a.chip:focus-visible { outline: 2px solid var(--color-yellow); outline-offset: 2px; }
+a.chip:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 
 .matchup-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .matchup-card { padding: 18px 20px 22px; }
@@ -16,7 +15,7 @@ a.chip:focus-visible { outline: 2px solid var(--color-yellow); outline-offset: 2
 .chart-key li { display: inline-flex; align-items: center; gap: 8px; }
 
 .chart-scroll { overflow-x: auto; border: 1px solid var(--color-panel-border); border-radius: var(--radius-md); background: var(--color-panel); }
-.chart-scroll:focus-visible { outline: 2px solid var(--color-yellow); outline-offset: 2px; }
+.chart-scroll:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 .type-chart { border-collapse: separate; border-spacing: 3px; margin: 8px; }
 .type-chart th { font-weight: 400; padding: 0; }
 .type-chart thead th .chip { display: block; min-width: 38px; padding: 3px 0; text-align: center; font-size: var(--text-xs); letter-spacing: 0.3px; }

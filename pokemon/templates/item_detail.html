@@ -9,9 +9,8 @@
 
 {% block content %}
 <section class="list-page">
-  <p class="list-breadcrumb"><a href="{% url 'items' %}">&larr; All items</a></p>
   <header class="list-header">
-    <p class="list-eyebrow">Item</p>
+    <p class="list-breadcrumb"><a href="{% url 'items' %}">&larr; All items</a></p>
     <h1 class="list-title">{% if item.sprite %}<img src="{{ item.sprite }}" alt="" width="40" height="40"> {% endif %}{{ name }}</h1>
     {% if item.effect %}<p class="list-subtitle">{{ item.effect }}</p>{% endif %}
   </header>

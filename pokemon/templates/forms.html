@@ -10,13 +10,11 @@
 
 {% block content %}
 <section class="list-page">
-  <p class="list-breadcrumb"><a href="{% url 'pokedex' %}">&larr; Pokédex</a></p>
   <header class="list-header">
-    <p class="list-eyebrow">Pokédex</p>
+    <p class="list-breadcrumb"><a href="{% url 'pokedex' %}">&larr; Pokédex</a></p>
     <h1 class="list-title">Alternate forms</h1>
     <p class="list-subtitle">
       {% if filtering %}{{ total }} of {{ stored_count }} forms{% else %}{{ stored_count }} forms{% endif %}
-      &middot; regional variants, Megas, Gigantamax and other forms, each with its own types, stats and artwork.
     </p>
   </header>
 
@@ -48,7 +46,7 @@
     {% if page_obj %}
       <div class="mon-grid">
         {% for form in page_obj %}
-          <a class="mon-card form-card" href="{% url 'pokemon_detail' form.pokemon.name %}?form={{ form.slug }}">
+          <a class="mon-card form-card type-{{ form.types.0|lower }}" href="{% url 'pokemon_detail' form.pokemon.name %}?form={{ form.slug }}">
             <img src="{{ form.image }}" alt="" loading="lazy" width="96" height="96">
             <span class="mon-card-num">#{{ form.pokemon.pokedex_number|stringformat:"03d" }}</span>
             <span class="mon-card-name">{{ form.label }}</span>

@@ -3,7 +3,7 @@
 
 .pokedex-filters {
   position: sticky;
-  top: 72px;
+  top: var(--topbar-height);
   z-index: 20;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
@@ -11,11 +11,10 @@
   gap: 12px;
   margin: 0 0 18px;
   padding: 12px;
-  background: rgba(27, 34, 68, 0.96);
+  background: var(--color-panel);
   border: 1px solid var(--color-panel-border);
   border-radius: var(--radius-md);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
-  backdrop-filter: blur(12px);
+  box-shadow: 0 8px 20px rgba(20, 23, 43, 0.12);
 }
 
 .pokedex-filter-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
@@ -24,17 +23,17 @@
   width: 100%;
   min-height: 44px;
   padding: 8px 12px;
-  color: var(--color-white);
-  background: var(--color-bg-hero-bottom);
+  color: var(--color-ink);
+  background: var(--color-field);
   border: 1px solid var(--color-panel-border);
   border-radius: var(--radius-sm);
   font: inherit;
 }
-.pokedex-filter-field select:focus-visible { outline: 2px solid var(--color-yellow); outline-offset: 2px; }
+.pokedex-filter-field select:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 .pokedex-filter-actions { display: flex; align-items: center; gap: 12px; }
 .pokedex-filter-actions .btn { min-height: 44px; }
 .pokedex-filter-reset { color: var(--color-text-muted); text-decoration: underline; }
-.pokedex-filter-reset:hover { color: var(--color-white); }
+.pokedex-filter-reset:hover { color: var(--color-ink); }
 
 .pokemon-grid {
   display: grid;
@@ -47,21 +46,21 @@
   display: flex;
   flex-direction: column;
   padding: 14px 14px 16px;
-  color: inherit;
-  background: var(--color-panel);
-  border: 1px solid var(--color-panel-border);
-  border-radius: var(--radius-md);
+  color: var(--color-ink);
+  background: color-mix(in srgb, var(--type-color, #ffffff) 18%, white);
+  border: 2px solid transparent;
+  border-radius: 20px;
   transition: transform var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 .pokemon-card:hover,
 .pokemon-card:focus-visible {
   transform: translateY(-4px);
-  border-color: rgba(244, 196, 48, 0.45);
-  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.3);
+  border-color: var(--color-ink);
+  box-shadow: 0 14px 28px rgba(20, 23, 43, 0.18);
 }
 
-.pokemon-card:focus-visible { outline: 2px solid var(--color-yellow); outline-offset: 3px; }
+.pokemon-card:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
 
 /* Dex number: the Poké-red accent, in the mono face */
 .pokemon-tag {
@@ -82,24 +81,24 @@
   justify-content: center;
   aspect-ratio: 1 / 1;
   margin: 4px 0 10px;
-  background: radial-gradient(circle, rgba(244, 196, 48, 0.12) 0%, rgba(244, 196, 48, 0) 68%);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0) 68%);
 }
 
 .pokemon-art img {
   max-width: 84%;
   max-height: 84%;
   object-fit: contain;
-  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.35));
+  filter: drop-shadow(0 6px 8px rgba(20, 23, 43, 0.25));
 }
 
-.pokemon-body { border-top: 1px solid var(--color-panel-border); padding-top: 10px; }
+.pokemon-body { padding-top: 4px; }
 
 .pokemon-name {
   margin: 0 0 8px;
   font-family: var(--font-display);
   font-size: var(--text-lg);
   font-weight: 600;
-  color: var(--color-white);
+  color: var(--color-ink);
 }
 
 .pokemon-types { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -120,7 +119,7 @@
 }
 
 @media (max-width: 600px) {
-  .pokedex-filters { top: 62px; grid-template-columns: 1fr 1fr; gap: 8px; padding: 10px; }
+  .pokedex-filters { grid-template-columns: 1fr 1fr; gap: 8px; padding: 10px; }
   .pokedex-filter-actions { grid-column: 1 / -1; }
 }
 

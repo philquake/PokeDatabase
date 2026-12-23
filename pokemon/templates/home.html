@@ -50,19 +50,16 @@
 
     <div class="featured-header">
       <div>
-        <p class="eyebrow"><span class="eyebrow-icon">{% include "partials/icon.html" with name="sparkle" %}</span> Discover</p>
         <h2 class="featured-title">Featured Pokémon</h2>
-        <p class="featured-subtitle">Discover popular Pokémon and their essential statistics.</p>
       </div>
       <a href="{% url 'pokedex' %}" class="view-all btn btn-dark">View All <span class="arrow">→</span></a>
     </div>
 
     <div class="featured-grid">
       {% for pokemon in featured_pokemon %}
-        <article class="poke-card">
+        <article class="poke-card type-{{ pokemon.types.0|lower }}">
           <a href="{% url 'pokemon_detail' pokemon.name %}">
             <div class="poke-card-art">
-              <div class="poke-card-glow"></div>
               <img src="{{ pokemon.image }}" alt="{{ pokemon.name }}" class="poke-card-img" loading="lazy">
               <div class="poke-card-types">
                 {% for t in pokemon.types %}
@@ -88,9 +85,7 @@
 
     <div class="browse-header">
       <div>
-        <p class="eyebrow"><span class="eyebrow-icon">{% include "partials/icon.html" with name="sparkle" %}</span> Browse</p>
         <h2 class="featured-title">Explore Pokémon</h2>
-        <p class="featured-subtitle">Dive into every corner of the Pokémon universe</p>
       </div>
     </div>
     
@@ -102,9 +97,6 @@
             <div class="browse-card-name">
               Pokemon Types
             </div>
-            <div class="browse-text">
-              Explore Pokémon types
-            </div>
           </a>
         </article>
 
@@ -113,9 +105,6 @@
             <div class="browse-card-type-icon">{% include "partials/icon.html" with name="map" %}</div>
             <div class="browse-card-name">
               Region
-            </div>
-            <div class="browse-text">
-              Discover Pokémon from every generation
             </div>
           </a>
         </article>
@@ -126,9 +115,6 @@
             <div class="browse-card-name">
               Abilities
             </div>
-            <div class="browse-text">
-              Learn about unique Pokémon abilities
-            </div>
           </a>
         </article>
 
@@ -137,9 +123,6 @@
             <div class="browse-card-type-icon">{% include "partials/icon.html" with name="trophy" %}</div>
             <div class="browse-card-name">
               Competitive
-            </div>
-            <div class="browse-text">
-              Analyze the strongest Pokémon
             </div>
           </a>
         </article>
@@ -150,9 +133,6 @@
             <div class="browse-card-name">
               Builder
             </div>
-            <div class="browse-text">
-              Build a team and check type coverage
-            </div>
           </a>
         </article>
 
@@ -162,9 +142,6 @@
             <div class="browse-card-name">
               Moves
             </div>
-            <div class="browse-text">
-              Explore moves and battle strategies
-            </div>
           </a>
         </article>
         
@@ -173,9 +150,6 @@
             <div class="browse-card-type-icon">{% include "partials/icon.html" with name="package" %}</div>
             <div class="browse-card-name">
               Items
-            </div>
-            <div class="browse-text">
-              Discover useful Pokémon items
             </div>
           </a>
         </article>
@@ -198,11 +172,6 @@
 					</tr>
 					<tr>
 						<td>
-							<span class="EOP-soon">Resources</span>
-						</td>
-					</tr>
-					<tr>
-						<td>
 							<a href="https://github.com/philquake">
 								GitHub
 							</a>
@@ -211,27 +180,7 @@
 				</table>
 			</div>
 
-			<div class="Community">
-				<span class="EOP-title">Community</span>
-				<table class="EOP-table">
-					<tr>
-						<td>
-							<span class="EOP-soon">Discord</span>
-						</td>
-					</tr>
-					<tr>
-						<td>
-								<span class="EOP-soon">Twitter</span>
-							</td>
-					</tr>
-					<tr>
-						<td>
-							<span class="EOP-soon">Reddit</span>
-						</td>
-					</tr>
-				</table>
-		</div> 
-
+		</div>
 	</div>
 </section>
 

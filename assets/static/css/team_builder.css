@@ -16,7 +16,7 @@
   border: 1px solid var(--color-red);
   border-left-width: 4px;
   border-radius: var(--radius-sm);
-  background: rgba(226, 73, 44, 0.14);
+  background: #fdeae6;
 }
 .team-errors li + li { margin-top: 4px; }
 .team-share {
@@ -28,7 +28,7 @@
   background: var(--color-panel);
 }
 .team-share span { color: var(--color-text-muted); font-size: var(--text-sm); font-weight: 600; }
-.team-share a { color: var(--color-yellow); overflow-wrap: anywhere; }
+.team-share a { color: var(--color-link); overflow-wrap: anywhere; }
 .team-member-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 12px; }
 .team-member,
 .team-suggestion {
@@ -49,12 +49,12 @@
 .team-member h3,
 .team-suggestion h3 { margin: 0 0 5px; font-family: var(--font-display); font-size: var(--text-lg); overflow-wrap: anywhere; }
 .team-member h3 a,
-.team-suggestion h3 a { color: var(--color-white); }
+.team-suggestion h3 a { color: var(--color-ink); }
 .team-member h3 a:hover,
-.team-suggestion h3 a:hover { color: var(--color-yellow); }
+.team-suggestion h3 a:hover { color: var(--color-link); }
 .team-member h3 a:focus-visible,
 .team-suggestion h3 a:focus-visible,
-.team-share a:focus-visible { outline: 2px solid var(--color-yellow); outline-offset: 3px; border-radius: 4px; }
+.team-share a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; border-radius: 4px; }
 .team-analysis { margin-top: 8px; }
 .team-note { margin: 0 0 12px; color: var(--color-text-muted); font-size: var(--text-sm); }
 .team-weakness-list {
@@ -98,8 +98,8 @@
   border: 1px solid var(--color-panel-border);
   border-radius: var(--radius-sm);
 }
-.team-coverage.is-gap { border-color: rgba(226, 73, 44, 0.48); }
-.team-coverage > strong { color: var(--color-white); font-size: var(--text-xs); text-transform: uppercase; } /* red-strong on navy is only ~2:1; the red border already marks the gap */
+.team-coverage.is-gap { border: 2px solid var(--color-red-strong); background: #fdeae6; }
+.team-coverage > strong { color: var(--color-red-strong); font-size: var(--text-xs); text-transform: uppercase; }
 .team-actions .list-reset { display: inline-flex; align-items: center; min-height: 44px; }
 .team-coverage-types { display: flex; flex-wrap: wrap; gap: 4px; }
 .team-coverage-types .chip,
@@ -108,12 +108,12 @@
   margin: 0 0 12px;
   padding: 10px 12px;
   color: var(--color-text-muted);
-  background: rgba(244, 196, 48, 0.08);
-  border: 1px solid rgba(244, 196, 48, 0.3);
+  background: #fff7da;
+  border: 1px solid #e4cf7e;
   border-radius: var(--radius-sm);
   font-size: var(--text-sm);
 }
-.team-data-warning code { color: var(--color-yellow); }
+.team-data-warning code { color: var(--color-link); }
 .team-suggestion-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 10px; }
 .team-suggestion { align-items: flex-start; }
 .team-suggestion-covers { margin: 8px 0 0; color: var(--color-text-muted); font-size: var(--text-xs); }
@@ -126,3 +126,4 @@
 @media (max-width: 420px) {
   .team-picker-grid { grid-template-columns: 1fr; }
 }
+.team-coverage-types { width: 100%; padding-top: 7px; border-top: 2px solid var(--color-panel-border); }
